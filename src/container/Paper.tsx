@@ -93,38 +93,47 @@ export const Paper = (
     }
   };
 
-  // the top offset assumes all the buttons will be 40px in height
+  const hasTitle = Boolean(title || titleIcon);
 
+  // with a title the surface fills the wrapper, so it still stretches to a grid row like an untitled one
+  const surfaceStyle = hasTitle ? { flexGrow: 1, ...cStyle } : cStyle;
+
+  // the top offset assumes all the buttons will be 40px in height
+  const surface = (
+    <div
+      className={Style.getStyleClassName(surfaceStyle)}
+      ref={ref}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
+      tabIndex={tabIndex}
+      onAnimationEnd={onAnimationEnd}
+    >
+      <div style = {{ position: 'absolute', right: 0, top: -20, marginRight: 20 }}>
+        {buttons.map((button, index) => {
+          return (
+            <div key = {index} style = {{ margin: '0px 5px', display: 'inline-flex' }}>
+              {button}
+            </div>
+          );
+        })}
+      </div>
+      {children}
+    </div>
+  );
+
+  if (!hasTitle) {
+    return surface;
+  }
+
+  // one element, so a grid or flex parent (eg Columns) treats title + surface as a single item
   return (
-    <>
-      {
-      title || titleIcon ?
+    <div style = {{ display: 'flex', flexDirection: 'column' }}>
       <div style = {{ display: 'flex', alignItems: 'center', marginBottom: 8 }}>
         {titleIcon ? <span style = {{ display: 'flex', marginRight: 8 }}>{titleIcon}</span> : ''}
         {title ? <Typography type = 'h6'>{title}</Typography> : ''}
       </div>
-        : ''
-      }
-      <div
-        className={Style.getStyleClassName(cStyle)}
-        ref={ref}
-        onClick={handleClick}
-        onKeyDown={handleKeyDown}
-        tabIndex={tabIndex}
-        onAnimationEnd={onAnimationEnd}
-      >
-        <div style = {{ position: 'absolute', right: 0, top: -20, marginRight: 20 }}>
-          {buttons.map((button, index) => {
-            return (
-              <div key = {index} style = {{ margin: '0px 5px', display: 'inline-flex' }}>
-                {button}
-              </div>
-            );
-          })}
-        </div>
-        {children}
-      </div>
-    </>
+      {surface}
+    </div>
   );
 };
 
