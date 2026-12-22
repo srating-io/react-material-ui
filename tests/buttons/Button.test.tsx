@@ -39,4 +39,31 @@ describe('Button', () => {
     const button = screen.getByRole('button', { name: /disabled/i }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
   });
+
+  it('draws a border and no fill when outline is true', () => {
+    render(<Button title="Outline" value="outline-btn" outline onClick={() => {}} />);
+    const style = getComputedStyle(screen.getByRole('button', { name: /outline/i }));
+    expect(style.borderTopStyle).toBe('solid');
+    expect(style.borderTopWidth).toBe('1px');
+    expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  });
+
+  it('keeps the outline when ink is also set', () => {
+    render(<Button title="Both" value="both-btn" ink outline onClick={() => {}} />);
+    expect(getComputedStyle(screen.getByRole('button', { name: /both/i })).borderTopStyle).toBe('solid');
+  });
+
+  it('does not fill a disabled outline button', () => {
+    render(<Button title="Off" value="off-btn" outline disabled onClick={() => {}} />);
+    const style = getComputedStyle(screen.getByRole('button', { name: /off/i }));
+    expect(style.borderTopStyle).toBe('solid');
+    expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  });
+
+  it('leaves filled and ink buttons without a border', () => {
+    render(<Button title="Filled" value="filled-btn" onClick={() => {}} />);
+    render(<Button title="Ink" value="ink-btn" ink onClick={() => {}} />);
+    expect(getComputedStyle(screen.getByRole('button', { name: /filled/i })).borderTopStyle).toBe('none');
+    expect(getComputedStyle(screen.getByRole('button', { name: /ink/i })).borderTopStyle).toBe('none');
+  });
 });

@@ -17,6 +17,7 @@ export const Button = (
     htmlType = 'button',
     disabled = false,
     ink = false,
+    outline = false,
     autoFocus = false,
     containerStyle = {},
     buttonStyle = {},
@@ -32,6 +33,8 @@ export const Button = (
     htmlType?: 'button' | 'submit' | 'reset';
     disabled?: boolean;
     ink?: boolean;
+    /** a bordered button with no fill, wins over `ink` when both are set */
+    outline?: boolean;
     autoFocus?: boolean;
     containerStyle?: React.CSSProperties;
     buttonStyle?: React.CSSProperties;
@@ -63,7 +66,7 @@ export const Button = (
   };
 
 
-  if (ink) {
+  if (ink || outline) {
     const textColor = buttonStyle.color || theme.blue[400];
     let hoverColor = (
       theme.mode === 'dark' ? theme.blue[300] : theme.blue[700]
@@ -82,6 +85,15 @@ export const Button = (
         color: hoverColor,
       },
     };
+
+    if (outline) {
+      regularButtonStyle = {
+        ...regularButtonStyle,
+        // currentColor keeps the border on the text color through hover and disabled
+        border: '1px solid currentColor',
+        borderRadius: 6,
+      };
+    }
   }
 
   const bStyle: React.CSSProperties & {
@@ -108,8 +120,8 @@ export const Button = (
   }
 
   if (disabled) {
-    if (ink) {
-      // Disabled ink button
+    if (ink || outline) {
+      // Disabled ink or outline button
       bStyle.color = theme.grey[500];
       // bStyle.cursor = 'default';
       delete bStyle['&:hover']; // Remove hover effect
