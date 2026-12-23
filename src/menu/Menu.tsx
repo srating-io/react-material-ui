@@ -288,7 +288,8 @@ export const Menu = (
 
       // If the menu is taller than the available space below, just cap the height
       // so the user can scroll inside it. Never push it upward.
-      if (menuRect.height > spaceBelow) {
+      // scrollHeight, since the rendered height is already capped when the rows change while open
+      if (Math.max(menuRect.height, menuContentRef.current.scrollHeight) > spaceBelow) {
         finalMaxHeight = spaceBelow;
       }
 
@@ -351,7 +352,7 @@ export const Menu = (
       //   setFinalTransformOrigin({ x: String(finalOriginX), y: String(finalOriginY) });
       // }
     }
-  }, [open, anchor, menuRootRef, menuContentRef.current, width, anchor?.clientWidth]);
+  }, [open, anchor, menuRootRef, menuContentRef.current, width, anchor?.clientWidth, optionsKey]);
 
 
 
