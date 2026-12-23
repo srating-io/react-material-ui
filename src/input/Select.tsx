@@ -9,7 +9,7 @@ import { Cancel as CancelIcon } from '@esmalley/react-material-icons/Cancel';
 import { IconButton } from '../buttons/IconButton.tsx';
 
 import { Objector, Style, Color } from '@esmalley/ts-utils';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { Menu, MenuOption } from '../menu/Menu.tsx';
 
 
@@ -46,6 +46,9 @@ export const Select: React.FC<SelectInputProps> = (props) => {
 
   const internalRef = useRef<HTMLDivElement | null>(null);
   const pointerFocusRef = useRef(false);
+
+  const menuId = useId();
+  const [activeOptionId, setActiveOptionId] = useState<string | undefined>(undefined);
 
   // This helper ensures both the prop ref and our internal ref get the DOM node
   const setRefs = useCallback((node: HTMLDivElement | null) => {
@@ -120,7 +123,8 @@ export const Select: React.FC<SelectInputProps> = (props) => {
   const height = 46;
 
   const inputStyle: React.CSSProperties & {
-    '&:hover'?: React.CSSProperties
+    '&:hover'?: React.CSSProperties;
+    '&:focus-visible'?: React.CSSProperties;
   } = {
     display: 'flex',
     alignItems: 'center',
@@ -155,6 +159,11 @@ export const Select: React.FC<SelectInputProps> = (props) => {
   } else if (variant === 'outlined') {
     inputStyle.border = `1px solid ${borderColor}`;
   }
+
+  // focus normally shows as the open menu, this covers a trigger still focused after Escape
+  inputStyle['&:focus-visible'] = {
+    outline: `2px solid ${theme.mode === 'dark' ? theme.info.light : theme.info.dark}`,
+  };
 
   Objector.extender(inputStyle, style);
 
@@ -277,11 +286,12 @@ export const Select: React.FC<SelectInputProps> = (props) => {
   // convert the select option to a menu option, basically just attached the onSelect handler
   const menuOptions: MenuOption[] = options.map((option) => ({
     ...option,
+    selected: option.value === value,
     onSelect: handleSelect,
     selectable: true,
   }));
 
-  const triggerMenu = useCallback((e: React.FocusEvent | React.MouseEvent) => {
+  const triggerMenu = useCallback((e: React.FocusEvent | React.MouseEvent | React.KeyboardEvent) => {
     if (disabled) return;
 
     // Use the internalRef which is guaranteed to be set after mount
@@ -304,37 +314,6 @@ export const Select: React.FC<SelectInputProps> = (props) => {
     >
       <div
         className={Style.getStyleClassName(containerStyle)}
-        tabIndex={disabled ? -1 : 0}
-        onMouseDown={() => {
-          pointerFocusRef.current = true;
-        }}
-        onMouseUp={() => {
-          setTimeout(() => {
-            pointerFocusRef.current = false;
-          }, 0);
-        }}
-        onKeyDown={(e) => {
-          if (disabled) return;
-
-          // Open menu on Enter or Space
-          // if (e.key === 'Enter' || e.key === ' ') {
-          //   e.preventDefault(); // Prevent page scroll on Space
-          //   handlers.handleClick(e);
-          // }
-
-          // Pass through to your existing logic handler
-          handlers.handleKeyDown(e);
-        }}
-        onFocus={(e) => {
-          if (disabled) return;
-          if (pointerFocusRef.current) {
-            pointerFocusRef.current = false;
-            return;
-          }
-          if (!isOpen) {
-            triggerMenu(e);
-          }
-        }}
       >
         {label ? <Typography type='caption' style={{ color: labelColor, marginBottom: 5 }}>{label}</Typography> : ''}
         <div style={{ position: 'relative', width: '100%', display: 'flex', alignItems: 'center' }}>
@@ -343,6 +322,46 @@ export const Select: React.FC<SelectInputProps> = (props) => {
           <div
             ref = {setRefs}
             className={Style.getStyleClassName(inputStyle)}
+            role = 'combobox'
+            aria-haspopup = 'listbox'
+            aria-expanded = {isOpen}
+            aria-controls = {isOpen ? menuId : undefined}
+            aria-activedescendant = {isOpen ? activeOptionId : undefined}
+            aria-label = {label || placeholder}
+            aria-disabled = {disabled}
+            aria-required = {required || undefined}
+            aria-invalid = {hasError || undefined}
+            tabIndex = {disabled ? -1 : 0}
+            onMouseDown={() => {
+              pointerFocusRef.current = true;
+            }}
+            onMouseUp={() => {
+              setTimeout(() => {
+                pointerFocusRef.current = false;
+              }, 0);
+            }}
+            onKeyDown={(e) => {
+              if (disabled) return;
+
+              // focus already opened it once, so this is how it comes back after Escape or a pick
+              if (!isOpen && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown')) {
+                e.preventDefault();
+                triggerMenu(e);
+                return;
+              }
+
+              handlers.handleKeyDown(e);
+            }}
+            onFocus={(e) => {
+              if (disabled) return;
+              if (pointerFocusRef.current) {
+                pointerFocusRef.current = false;
+                return;
+              }
+              if (!isOpen) {
+                triggerMenu(e);
+              }
+            }}
             onClick={triggerMenu}
             onMouseEnter={() => {
               if (disabled) return;
@@ -366,6 +385,10 @@ export const Select: React.FC<SelectInputProps> = (props) => {
           </div>
           <Menu
             open = {isOpen}
+            role = 'listbox'
+            id = {menuId}
+            ariaLabel = {label || placeholder}
+            onActiveChange = {setActiveOptionId}
             options = {menuOptions}
             anchor={anchor}
             anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
