@@ -56,6 +56,7 @@ The library includes a wide variety of components categorized as follows:
 ### 📜 Text & Display
 - Typography
 - CodeBlock
+- Avatar
 - Divider
 
 ### 🍔 Menu
