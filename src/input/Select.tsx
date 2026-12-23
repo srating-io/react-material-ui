@@ -190,7 +190,7 @@ export const Select: React.FC<SelectInputProps> = (props) => {
 
   const pStyle: Record<string, unknown> = {
     position: 'absolute',
-    // pointerEvents: 'none',
+    pointerEvents: 'none', // it sits over the trigger, so a click on the words has to reach it
     color: labelColor,
     transition: 'all 0.3s ease-out',
     transformOrigin: 'top left',
