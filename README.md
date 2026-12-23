@@ -34,6 +34,7 @@ The library includes a wide variety of components categorized as follows:
 - Select
 - MultiSelect
 - Switch
+- Slider
 - Date Input
 - MultiPicker
 
