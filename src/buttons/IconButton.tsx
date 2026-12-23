@@ -8,6 +8,7 @@ import { useTheme } from '../contexts/themeContext.tsx';
 // import { Dimensions, useWindowDimensions } from '../hooks/useWindowDimensions.ts';
 import { Color, Objector, Style } from '@esmalley/ts-utils';
 import { HTMLAttributes, RefObject } from 'react';
+import { BadgeMark } from '../display/_BadgeMark.tsx';
 
 export interface IconButtonProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onClick'> {
   icon: React.JSX.Element;
@@ -116,26 +117,6 @@ export const IconButton: React.FC<IconButtonProps> = ({
     delete cStyle['&:hover']; // Remove hover effect
   }
 
-
-  const badgeStyle: React.CSSProperties = {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    backgroundColor: theme.red[800],
-    color: '#fff',
-    borderRadius: '50%',
-    minWidth: 16,
-    height: 16,
-    fontSize: 10,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    // padding: '0 4px',
-    fontWeight: 'bold',
-    // pointerEvents: 'none', // Ensures clicking badge triggers button click
-    zIndex: 1,
-  };
-
   return (
     <div
       ref = {ref}
@@ -147,11 +128,7 @@ export const IconButton: React.FC<IconButtonProps> = ({
         {icon}
       </button>
 
-      {badge > 0 && (
-        <span className={Style.getStyleClassName(badgeStyle)}>
-          {badge > 99 ? '99+' : badge}
-        </span>
-      )}
+      <BadgeMark count = {badge} style = {{ position: 'absolute', bottom: 0, right: 0 }} />
     </div>
   );
 };
