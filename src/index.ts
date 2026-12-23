@@ -29,6 +29,7 @@ export * from './loading/Backdrop.tsx';
 export * from './loading/CircularProgress.tsx';
 export * from './loading/LinearProgress.tsx';
 export * from './loading/Skeleton.tsx';
+export * from './menu/Breadcrumbs.tsx';
 export * from './menu/Menu.tsx';
 export * from './menu/MenuItem.tsx';
 export * from './menu/MenuList.tsx';

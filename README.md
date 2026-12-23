@@ -59,6 +59,7 @@ The library includes a wide variety of components categorized as follows:
 - Divider
 
 ### 🍔 Menu
+- Breadcrumbs
 - Menu
 - MenuItem
 - MenuList (Text and Icon variants)
