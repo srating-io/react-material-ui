@@ -10,6 +10,7 @@ export * from './container/Paper.tsx';
 export * from './container/Slab.tsx';
 export * from './container/Tile.tsx';
 export * from './contexts/themeContext.tsx';
+export * from './display/Alert.tsx';
 export * from './display/Divider.tsx';
 export * from './display/Particles.tsx';
 export * from './hooks/useKontororu.js';
