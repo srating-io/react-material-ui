@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '../test-utils.tsx';
 import userEvent from '@testing-library/user-event';
 import { Tooltip } from '../../src/overlay/Tooltip.tsx';
+import { IconButton } from '../../src/buttons/IconButton.tsx';
 
 describe('Tooltip', () => {
   it('renders child element', () => {
@@ -12,6 +13,25 @@ describe('Tooltip', () => {
       </Tooltip>
     );
     expect(document.body.contains(screen.getByRole('button', { name: /target element/i }))).toBe(true);
+  });
+
+  it('describes the element while it is showing', async () => {
+    const user = userEvent.setup();
+    render(
+      <Tooltip text="Deletes the row" delay={0}>
+        <IconButton icon={<span>x</span>} value="x" aria-label="Delete" onClick={() => {}} />
+      </Tooltip>
+    );
+    const button = screen.getByRole('button', { name: 'Delete' });
+    expect(button.hasAttribute('aria-describedby')).toBe(false);
+
+    await user.hover(button);
+    const tooltip = screen.getByRole('tooltip');
+    expect(tooltip.textContent).toBe('Deletes the row');
+    expect(button.getAttribute('aria-describedby')).toBe(tooltip.id);
+
+    await user.unhover(button);
+    expect(button.hasAttribute('aria-describedby')).toBe(false);
   });
 
   it('preserves child ref on the wrapped element', () => {

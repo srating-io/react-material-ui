@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState, useEffect, Profiler, useLayoutEffect } from 'react';
+import React, { useRef, useState, useEffect, useId, Profiler, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Paper } from '../container/Paper.tsx';
 // import useIsTouchDevice from '@/components/hooks/useIsTouchDevice';
@@ -39,6 +39,7 @@ export const Tooltip = <T extends HTMLElement>(
       onPointerDown?: () => void;
       onFocus?: () => void;
       onBlur?: () => void;
+      'aria-describedby'?: string;
     }>;
     debug?: boolean;
   },
@@ -48,6 +49,7 @@ export const Tooltip = <T extends HTMLElement>(
   const [coords, setCoords] = useState({ top: 0, left: 0 });
   const containerRef = useRef<T>(null);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
+  const tooltipId = useId();
 
   // Stable refs for timers so they can be cleared reliably across renders
   const showTimeoutRef = useRef<number | null>(null);
@@ -300,6 +302,7 @@ export const Tooltip = <T extends HTMLElement>(
   // Use cloneElement to add props to the child without wrapping it
   const childWithProps = React.cloneElement(children, {
     ref: handleRef,
+    'aria-describedby': [children.props['aria-describedby'], isVisible ? tooltipId : ''].filter(Boolean).join(' ') || undefined,
     onClick: (...args) => {
       log('onClick');
       handleClick(...args);
@@ -362,7 +365,7 @@ export const Tooltip = <T extends HTMLElement>(
       {childWithProps}
       {isVisible && typeof document !== 'undefined' && createPortal(
         <Paper style ={baseStyles} ref = {tooltipRef}>
-          {text}
+          <span id = {tooltipId} role = 'tooltip'>{text}</span>
         </Paper>,
         (document.getElementById('menu-root') || document.body) as HTMLElement,
       )}
