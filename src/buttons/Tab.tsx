@@ -13,6 +13,10 @@ export const Tab = (
     onClick,
     containerStyle = {},
     buttonStyle = {},
+    disabled = false,
+    role,
+    tabIndex,
+    ariaControls,
     ref = null,
   }:
   {
@@ -22,6 +26,11 @@ export const Tab = (
     onClick: (e: React.SyntheticEvent, value: string | number) => void;
     containerStyle?: React.CSSProperties;
     buttonStyle?: React.CSSProperties;
+    disabled?: boolean;
+    /** Tabs sets these three, a tab on its own is a plain button */
+    role?: 'tab';
+    tabIndex?: number;
+    ariaControls?: string;
     ref?: RefObject<HTMLDivElement> | null;
   },
 ) => {
@@ -66,7 +75,15 @@ export const Tab = (
 
   return (
     <div ref = {ref} className = {Style.getStyleClassName(cStyle)} onClick={(e) => { onClick(e, value); }}>
-      <button type="button" className = {Style.getStyleClassName(bStyle)}>
+      <button
+        type="button"
+        className = {Style.getStyleClassName(bStyle)}
+        disabled = {disabled}
+        role = {role}
+        tabIndex = {tabIndex}
+        aria-selected = {role ? selected : undefined}
+        aria-controls = {ariaControls}
+      >
         {title}
       </button>
     </div>

@@ -4,6 +4,7 @@ export * from './baseline/UXBaseline.tsx';
 export * from './buttons/Button.tsx';
 export * from './buttons/IconButton.tsx';
 export * from './buttons/Tab.tsx';
+export * from './buttons/Tabs.tsx';
 export * from './calendar/Calendar.tsx';
 export * from './container/Chip.tsx';
 export * from './container/Paper.tsx';

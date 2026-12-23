@@ -19,6 +19,7 @@ The library includes a wide variety of components categorized as follows:
 - Button
 - IconButton
 - Tab
+- Tabs
 
 ### 📦 Containers & Layout
 - Chip
