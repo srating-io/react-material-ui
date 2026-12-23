@@ -22,9 +22,9 @@ export interface SwitchProps {
   style?: React.CSSProperties;
   // Label placement
   labelPlacement?: 'start' | 'end';
+  // Names the switch for a screen reader when there is no visible label
+  ariaLabel?: string;
 }
-
-// todo make keyboard tab work on this component
 
 export const Switch: React.FC<SwitchProps> = ({
   label,
@@ -34,6 +34,7 @@ export const Switch: React.FC<SwitchProps> = ({
   disabled = false,
   style = {},
   labelPlacement = 'start',
+  ariaLabel,
 }) => {
   const theme = useTheme();
 
@@ -115,7 +116,7 @@ export const Switch: React.FC<SwitchProps> = ({
 
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault(); // Prevent scrolling when pressing Space
       handleToggle();
     }
@@ -136,7 +137,15 @@ export const Switch: React.FC<SwitchProps> = ({
         </Typography>
       )}
       {/* The Switch Graphic */}
-      <div className={Style.getStyleClassName(trackStyle)} tabIndex={0} onKeyDown={handleKeyDown}>
+      <div
+        className={Style.getStyleClassName(trackStyle)}
+        role = 'switch'
+        aria-checked = {isChecked}
+        aria-disabled = {disabled}
+        aria-label = {ariaLabel || label}
+        tabIndex={disabled ? -1 : 0}
+        onKeyDown={handleKeyDown}
+      >
         <div className={Style.getStyleClassName(thumbStyle)} />
       </div>
     </div>
