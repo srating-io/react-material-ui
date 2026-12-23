@@ -13,6 +13,7 @@ import { MenuListText } from './MenuListText.tsx';
 import { useTheme } from '../contexts/themeContext.tsx';
 import { Objector, Style } from '@esmalley/ts-utils';
 import { Typography } from '../text/Typography.tsx';
+import { useOverlay } from '../overlay/_overlayStack.ts';
 
 type onSelectValue = MenuOption;
 
@@ -382,7 +383,7 @@ export const Menu = (
       }
     }
 
-    // escape is already hanlded below
+    // escape is handled by useOverlay below
   };
 
 
@@ -397,22 +398,7 @@ export const Menu = (
   }, [open, activeIndex, options]);
 
 
-  // Also handle Escape key press to close the menu
-  useEffect(() => {
-    const handleEscapeKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        handleClose();
-      }
-    };
-
-    if (open) {
-      document.addEventListener('keydown', handleEscapeKey);
-    }
-
-    return () => {
-      document.removeEventListener('keydown', handleEscapeKey);
-    };
-  }, [open, onClose]);
+  useOverlay({ open, onEscape: handleClose });
 
   if (
     !open ||

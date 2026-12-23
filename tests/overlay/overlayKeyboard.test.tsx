@@ -1,0 +1,139 @@
+import React, { useState } from 'react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen } from '../test-utils.tsx';
+import userEvent from '@testing-library/user-event';
+import { Modal } from '../../src/modal/Modal.tsx';
+import { Drawer } from '../../src/overlay/Drawer.tsx';
+import { Plane } from '../../src/overlay/Plane.tsx';
+import { Menu } from '../../src/menu/Menu.tsx';
+
+const ModalDemo = ({ children }: { children?: React.ReactNode }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type = 'button' onClick = {() => setOpen(true)}>opener</button>
+      <Modal open = {open} onClose = {() => setOpen(false)} ariaLabel = 'demo'>
+        {children || (
+          <>
+            <button type = 'button'>first</button>
+            <button type = 'button'>last</button>
+          </>
+        )}
+      </Modal>
+    </>
+  );
+};
+
+describe('overlay keyboard support', () => {
+  it('closes a modal on Escape', async () => {
+    const user = userEvent.setup();
+    render(<ModalDemo />);
+
+    await user.click(screen.getByText('opener'));
+    expect(screen.getByRole('dialog', { name: 'demo' })).toBeTruthy();
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('ignores Escape when closeOnEscape is off', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<Modal open onClose = {onClose} closeOnEscape = {false}>content</Modal>);
+
+    await user.keyboard('{Escape}');
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('moves focus in, keeps Tab inside and gives focus back', async () => {
+    const user = userEvent.setup();
+    render(<ModalDemo />);
+
+    await user.click(screen.getByText('opener'));
+    expect(document.activeElement).toBe(screen.getByRole('dialog'));
+
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByText('first'));
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByText('last'));
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByText('first'));
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(screen.getByText('last'));
+
+    await user.keyboard('{Escape}');
+    expect(document.activeElement).toBe(screen.getByText('opener'));
+  });
+
+  it('leaves an autoFocus child focused and still gives focus back', async () => {
+    const user = userEvent.setup();
+    render(<ModalDemo><input autoFocus aria-label = 'name' /></ModalDemo>);
+
+    await user.click(screen.getByText('opener'));
+    expect(document.activeElement).toBe(screen.getByLabelText('name'));
+
+    await user.keyboard('{Escape}');
+    expect(document.activeElement).toBe(screen.getByText('opener'));
+  });
+
+  it('closes only the top overlay', async () => {
+    const user = userEvent.setup();
+    const closeModal = vi.fn();
+    const closePlane = vi.fn();
+    const closeMenu = vi.fn();
+    const anchor = document.createElement('div');
+    document.body.appendChild(anchor);
+
+    const { rerender } = render(<Modal open onClose = {closeModal}>content</Modal>);
+
+    rerender(
+      <Modal open onClose = {closeModal}>
+        <Plane open onClose = {closePlane} anchor = {anchor}>plane</Plane>
+      </Modal>,
+    );
+    await user.keyboard('{Escape}');
+    expect(closePlane).toHaveBeenCalledTimes(1);
+    expect(closeModal).not.toHaveBeenCalled();
+
+    rerender(
+      <Modal open onClose = {closeModal}>
+        <Menu open onClose = {closeMenu} anchor = {anchor} options = {[{ value: 1, label: 'one', selectable: true }]} />
+      </Modal>,
+    );
+    await user.keyboard('{Escape}');
+    expect(closeMenu).toHaveBeenCalledTimes(1);
+    expect(closeModal).not.toHaveBeenCalled();
+
+    rerender(<Modal open onClose = {closeModal}>content</Modal>);
+    await user.keyboard('{Escape}');
+    expect(closeModal).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the page locked until the last overlay closes, then restores it', () => {
+    document.body.style.overflow = 'scroll';
+    const view = (modal: boolean, drawer: boolean) => (
+      <>
+        <Modal open = {modal} onClose = {() => {}}>modal</Modal>
+        <Drawer open = {drawer} onClose = {() => {}}><div>drawer</div></Drawer>
+      </>
+    );
+
+    const { rerender } = render(view(true, true));
+    expect(document.body.style.overflow).toBe('hidden');
+    rerender(view(true, false));
+    expect(document.body.style.overflow).toBe('hidden');
+    rerender(view(false, false));
+    expect(document.body.style.overflow).toBe('scroll');
+    document.body.style.overflow = '';
+  });
+
+  it('closes a drawer on Escape', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<Drawer open onClose = {onClose} ariaLabel = 'nav'><div>drawer</div></Drawer>);
+
+    expect(screen.getByRole('dialog', { name: 'nav' })).toBeTruthy();
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});

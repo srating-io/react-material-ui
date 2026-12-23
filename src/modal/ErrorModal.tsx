@@ -32,6 +32,7 @@ export const ErrorModal = (
     <Modal
       open={open}
       onClose={handleClose}
+      ariaLabel={title}
     >
       <Typography type = 'h6'>{title}</Typography>
       <Typography type = 'body1' style = {{ color: theme.text.secondary, padding: '5px' }}>{message}</Typography>

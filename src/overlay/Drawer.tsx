@@ -1,21 +1,28 @@
 'use client';
 
 import { Style } from '@esmalley/ts-utils';
-import React, { useEffect } from 'react';
+import React, { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Paper } from '../container/Paper.tsx';
+import { useOverlay } from './_overlayStack.ts';
+import { useFocusTrap } from './_useFocusTrap.ts';
 
 export const Drawer = (
   {
     open,
     position = 'left',
     onClose,
+    closeOnEscape = true,
+    ariaLabel,
     children,
   }:
   {
     open: boolean;
     position?: string;
     onClose: () => void;
+    closeOnEscape?: boolean;
+    /** names the drawer for a screen reader */
+    ariaLabel?: string;
     children: React.JSX.Element;
   },
 ) => {
@@ -27,19 +34,20 @@ export const Drawer = (
   React.useEffect(() => {
     setMounted(true);
   }, []);
-  // Prevent background scrolling when the drawer is open
-  useEffect(() => {
-    if (open) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
 
-    // Cleanup on unmount
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, [open]);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+
+  const overlayId = useOverlay({
+    open,
+    scrollLock: true,
+    onEscape: () => {
+      if (closeOnEscape) {
+        onClose();
+      }
+    },
+  });
+
+  useFocusTrap({ ref: drawerRef, active: open && mounted, overlayId });
 
   const backdropStyle = {
     position: 'fixed',
@@ -55,8 +63,12 @@ export const Drawer = (
     position: 'fixed',
     zIndex: Style.getZIndex().drawer + 1,
     boxShadow: '0px 8px 10px -5px rgba(0,0,0,0.2), 0px 16px 24px 2px rgba(0,0,0,0.14), 0px 6px 30px 5px rgba(0,0,0,0.12)',
-    transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+    // hidden takes closed content out of the tab order. Only closing delays it, since an element
+    // that is still hidden when the drawer opens cannot be focused
+    visibility: open ? 'visible' : 'hidden',
+    transition: `transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s ${open ? '0s' : '0.2s'}`,
     overflowY: 'auto',
+    outline: 'none',
   };
 
   if (position === 'top') {
@@ -104,9 +116,18 @@ export const Drawer = (
         className={Style.getStyleClassName(backdropStyle)}
         onClick={onClose}
       />
-      <Paper style = {containerStyle}>
-        {children}
-      </Paper>
+      <div
+        ref = {drawerRef}
+        className = {Style.getStyleClassName(containerStyle)}
+        role = 'dialog'
+        aria-modal = 'true'
+        aria-label = {ariaLabel}
+        tabIndex = {-1}
+      >
+        <Paper style = {{ minHeight: '100%', boxShadow: 'none' }}>
+          {children}
+        </Paper>
+      </div>
     </>,
     target,
   );

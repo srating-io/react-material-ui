@@ -5,6 +5,8 @@ import { createPortal } from 'react-dom';
 import { Paper } from '../container/Paper.tsx';
 import CloseIcon from '@esmalley/react-material-icons/Close';
 import { Objector, Style } from '@esmalley/ts-utils';
+import { useOverlay } from '../overlay/_overlayStack.ts';
+import { useFocusTrap } from '../overlay/_useFocusTrap.ts';
 
 
 export const Modal = (
@@ -13,6 +15,8 @@ export const Modal = (
     onClose,
     type = 'paper',
     showCloseButton = false,
+    closeOnEscape = true,
+    ariaLabel,
     paperStyle = {},
     children,
   }:
@@ -21,6 +25,9 @@ export const Modal = (
     onClose: (e: React.SyntheticEvent) => void;
     type?: 'paper' | 'custom';
     showCloseButton?: boolean;
+    closeOnEscape?: boolean;
+    /** names the dialog for a screen reader */
+    ariaLabel?: string;
     paperStyle?: React.CSSProperties;
     // anchor: HTMLElement | null;
     children: React.ReactNode;
@@ -29,10 +36,24 @@ export const Modal = (
   // const theme = useTheme();
   const [mounted, setMounted] = useState(false);
   const centeringRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  const overlayId = useOverlay({
+    open,
+    scrollLock: true,
+    onEscape: (e) => {
+      if (closeOnEscape) {
+        // the native event has everything a caller uses, and widening the type would break them
+        onClose(e as unknown as React.SyntheticEvent);
+      }
+    },
+  });
+
+  useFocusTrap({ ref: contentRef, active: open && mounted, overlayId });
 
   const zIndex = Style.getZIndex().modal;
 
@@ -85,7 +106,7 @@ export const Modal = (
   };
 
   const contentStyle = {
-
+    outline: 'none',
   };
 
   const closeContainerStyle: React.CSSProperties = {
@@ -100,12 +121,17 @@ export const Modal = (
     alignItems: 'center',
     float: 'right',
     zIndex: 9999,
+    padding: 0,
+    border: 'none',
+    backgroundColor: 'transparent',
+    color: 'inherit',
+    fontSize: 'inherit',
   };
 
   const closeContainer = (
-    <div className={Style.getStyleClassName(closeContainerStyle)} onClick={onClose}>
+    <button type = 'button' aria-label = 'Close' className={Style.getStyleClassName(closeContainerStyle)} onClick={onClose}>
       <CloseIcon />
-    </div>
+    </button>
   );
 
 
@@ -167,6 +193,11 @@ export const Modal = (
       >
         <div
           className = {Style.getStyleClassName(contentStyle)}
+          ref = {contentRef}
+          role = 'dialog'
+          aria-modal = 'true'
+          aria-label = {ariaLabel}
+          tabIndex = {-1}
           onClick = {(e) => {
             e.stopPropagation();
             e.nativeEvent.stopPropagation();
