@@ -10,12 +10,14 @@ export const LinearProgress = (
     value = 0,
     containerStyle = {},
     color = undefined,
+    ariaLabel = 'Loading',
   }:
   {
     type?: 'indeterminate' | 'determinate';
     value?: number;
     color?: string;
     containerStyle?: React.CSSProperties;
+    ariaLabel?: string;
   },
 ) => {
   const theme = useTheme();
@@ -63,7 +65,13 @@ export const LinearProgress = (
 
 
   return (
-    <div className = {Style.getStyleClassName(cStyle)}>
+    <div
+      className = {Style.getStyleClassName(cStyle)}
+      role = 'progressbar'
+      aria-label = {ariaLabel}
+      // no value is how an indeterminate bar is announced
+      {...(type === 'determinate' ? { 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.max(0, Math.min(100, value)) } : {})}
+    >
       {isDeterminate ? (
         <div
           className = {Style.getStyleClassName(Objector.extender(

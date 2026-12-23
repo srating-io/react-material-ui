@@ -15,6 +15,7 @@ export const CircularProgress = (
     color,
     containerStyle = {},
     circleStyle = {},
+    ariaLabel = 'Loading',
   }:
   {
     type?: 'indeterminate' | 'determinate';
@@ -23,6 +24,7 @@ export const CircularProgress = (
     thickness?: number;
     color?: string;
     containerStyle?: React.CSSProperties;
+    ariaLabel?: string;
     circleStyle?: React.CSSProperties;
   },
 ) => {
@@ -90,7 +92,13 @@ export const CircularProgress = (
   Objector.extender(cirStyle, circleStyle);
 
   return (
-    <div className = {Style.getStyleClassName(cStyle)}>
+    <div
+      className = {Style.getStyleClassName(cStyle)}
+      role = 'progressbar'
+      aria-label = {ariaLabel}
+      // no value is how an indeterminate bar is announced
+      {...(type === 'determinate' ? { 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.max(0, Math.min(100, value)) } : {})}
+    >
       <svg viewBox="22 22 44 44" style={{ display: 'block' }}>
         <circle
           className = {Style.getStyleClassName(cirStyle)}
