@@ -6,6 +6,7 @@ import { Modal } from '../../src/modal/Modal.tsx';
 import { Drawer } from '../../src/overlay/Drawer.tsx';
 import { Plane } from '../../src/overlay/Plane.tsx';
 import { Menu } from '../../src/menu/Menu.tsx';
+import { Tooltip } from '../../src/overlay/Tooltip.tsx';
 
 const ModalDemo = ({ children }: { children?: React.ReactNode }) => {
   const [open, setOpen] = useState(false);
@@ -125,6 +126,32 @@ describe('overlay keyboard support', () => {
     rerender(view(false, false));
     expect(document.body.style.overflow).toBe('scroll');
     document.body.style.overflow = '';
+  });
+
+  it('does not reopen a tooltip when focus is handed back', async () => {
+    const user = userEvent.setup();
+    const Demo = () => {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <Tooltip text = 'hint' delay = {0} onClickRemove>
+            <button type = 'button' onClick = {() => setOpen(true)}>opener</button>
+          </Tooltip>
+          <Modal open = {open} onClose = {() => setOpen(false)}>content</Modal>
+        </>
+      );
+    };
+    render(<Demo />);
+
+    await user.tab();
+    expect(screen.queryByText('hint')).not.toBeNull();
+
+    await user.keyboard('{Enter}');
+    expect(screen.queryByText('hint')).toBeNull();
+
+    await user.keyboard('{Escape}');
+    expect(document.activeElement).toBe(screen.getByText('opener'));
+    expect(screen.queryByText('hint')).toBeNull();
   });
 
   it('closes a drawer on Escape', async () => {

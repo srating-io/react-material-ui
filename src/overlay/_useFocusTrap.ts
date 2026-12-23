@@ -12,6 +12,11 @@ const FOCUSABLE = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(',');
 
+let restoringFocus = false;
+
+/** True only while a closing overlay is handing focus back, so a focus handler can tell it apart. */
+export const isRestoringFocus = () => restoringFocus;
+
 const getFocusable = (node: HTMLElement): HTMLElement[] => {
   return Array.from(node.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((element) => element.tabIndex >= 0);
 };
@@ -87,7 +92,9 @@ export const useFocusTrap = (
         previous.isConnected &&
         (!current || current === document.body || node.contains(current))
       ) {
+        restoringFocus = true;
         previous.focus({ preventScroll: true });
+        restoringFocus = false;
       }
     };
   }, [active, overlayId, ref]);
