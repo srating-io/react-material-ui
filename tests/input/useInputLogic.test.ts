@@ -1,9 +1,22 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import { useTextInputLogic, useSelectInputLogic, useMultiSelectInputLogic } from '../../src/input/hooks/useInputLogic.ts';
+import { useBaseInputLogic, useTextInputLogic, useSelectInputLogic, useMultiSelectInputLogic } from '../../src/input/hooks/useInputLogic.ts';
 import { Inputs } from '../../src/input/Inputs.ts';
 
 describe('useInputLogic', () => {
+  it('lets an input decide what counts as empty', () => {
+    const isNullish = (val: unknown) => val === null || val === undefined;
+    const base = { value: 0, required: true, triggerValidation: true };
+
+    const byDefault = new Inputs();
+    renderHook(() => useBaseInputLogic({ ...base, inputHandler: byDefault }));
+    expect(byDefault.getErrors()).toHaveLength(1);
+
+    const custom = new Inputs();
+    renderHook(() => useBaseInputLogic({ ...base, inputHandler: custom }, { isEmpty: isNullish }));
+    expect(custom.getErrors()).toHaveLength(0);
+  });
+
   it('initializes with defaultValue when valueProp is undefined', () => {
     const { result } = renderHook(() =>
       useTextInputLogic({ defaultValue: 'initial' })
