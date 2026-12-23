@@ -34,6 +34,7 @@ export * from './menu/MenuItem.tsx';
 export * from './menu/MenuList.tsx';
 export * from './menu/MenuListIcon.tsx';
 export * from './menu/MenuListText.tsx';
+export * from './menu/Pagination.tsx';
 export * from './modal/ErrorModal.tsx';
 export * from './modal/Modal.tsx';
 export * from './overlay/Drawer.tsx';
