@@ -5,6 +5,7 @@ export * from './buttons/Button.tsx';
 export * from './buttons/IconButton.tsx';
 export * from './buttons/Tab.tsx';
 export * from './calendar/Calendar.tsx';
+export * from './container/Accordion.tsx';
 export * from './container/Chip.tsx';
 export * from './container/Paper.tsx';
 export * from './container/Slab.tsx';
