@@ -10,7 +10,9 @@ export const Chip = (
   {
     title,
     value,
-    filled = false,
+    count,
+    square = false,
+    filled,
     onClick,
     onDelete,
     style = {},
@@ -18,6 +20,11 @@ export const Chip = (
   {
     title: string;
     value: string|number;
+    /** shown in a colored box at the end of the chip */
+    count?: string | number;
+    /** squared corners instead of a pill */
+    square?: boolean;
+    /** pass true or false, not undefined, on a chip that toggles so screen readers hear its state */
     filled?: boolean;
     onClick?: (e: React.SyntheticEvent, value: string | number) => void
     onDelete?: (e: React.SyntheticEvent, value: string | number) => void
@@ -28,6 +35,7 @@ export const Chip = (
   const [hover, setHover] = useState(false);
 
   const height = 32;
+  const hasCount = count !== undefined && count !== null;
 
   const color = theme.mode === 'dark' ? theme.info.light : theme.info.dark;
   const filledHoverColor = theme.mode === 'dark' ? theme.success.light : theme.success.dark;
@@ -41,7 +49,7 @@ export const Chip = (
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: height / 2,
+    borderRadius: square ? 5 : height / 2,
     overflow: 'hidden',
     whiteSpace: 'nowrap',
     ...style,
@@ -73,9 +81,25 @@ export const Chip = (
     cStyle.color = Color.getTextColor(theme.text.primary, cStyle.backgroundColor);
     textStyle.color = Color.getTextColor(theme.text.primary, cStyle.backgroundColor);
   } else {
-    cStyle.border = `1px solid ${cStyle.color}`;
+    cStyle.border = style.border || `1px solid ${cStyle.color}`;
   }
 
+
+  const countBackground = filled ? theme.success.dark : theme.blue[700];
+  // white in both modes, the contrast helper picks a dark that is hard to read on the green
+  const countColor = theme.mode === 'dark' ? theme.text.primary : theme.success.contrastText;
+
+  const countStyle: React.CSSProperties = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'stretch',
+    minWidth: 30,
+    padding: '0px 6px',
+    // out to the chip's own edge, past its padding
+    margin: onDelete ? '0px 0px 0px 10px' : '0px -12px 0px 10px',
+    backgroundColor: countBackground,
+  };
 
   const handleClick = (e: React.MouseEvent) => {
     if (onClick) {
@@ -106,6 +130,9 @@ export const Chip = (
       onClick={handleClick}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
+      // a button cannot hold the delete button inside it
+      role={onClick && !onDelete ? 'button' : undefined}
+      aria-pressed={onClick && !onDelete ? filled : undefined}
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={onClick ? (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -115,6 +142,11 @@ export const Chip = (
       } : undefined}
     >
       <Typography style = {textStyle} type = 'caption'>{title}</Typography>
+      {hasCount ? (
+        <span style={countStyle}>
+          <Typography style = {{ color: countColor, fontWeight: 700, lineHeight: 'initial' }} type = 'caption'>{count}</Typography>
+        </span>
+      ) : ''}
       {onDelete ? (
         <div
           role="button"

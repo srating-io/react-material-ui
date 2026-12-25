@@ -16,7 +16,7 @@ describe('Chip', () => {
     const handleDelete = vi.fn();
 
     render(
-      <Chip title="Removable" value="tag-1" onClick={handleClick} onDelete={handleDelete} />
+      <Chip title="Removable" value="tag-1" onClick={handleClick} onDelete={handleDelete} />,
     );
 
     const deleteButton = screen.getByRole('button');
@@ -33,7 +33,7 @@ describe('Chip', () => {
     const handleDelete = vi.fn();
 
     render(
-      <Chip title="Clickable Tag" value="tag-2" onClick={handleClick} onDelete={handleDelete} />
+      <Chip title="Clickable Tag" value="tag-2" onClick={handleClick} onDelete={handleDelete} />,
     );
 
     await user.click(screen.getByText('Clickable Tag'));
@@ -46,5 +46,33 @@ describe('Chip', () => {
   it('renders filled variant without errors', () => {
     render(<Chip title="Filled Chip" value="filled" filled />);
     expect(document.body.contains(screen.getByText('Filled Chip'))).toBe(true);
+  });
+
+  it('shows a count, including zero, and none when it is left out', () => {
+    const { rerender, container } = render(<Chip title="Open" value="open" count={0} />);
+    expect(container.textContent).toBe('Open0');
+
+    rerender(<Chip title="Open" value="open" />);
+    expect(container.textContent).toBe('Open');
+  });
+
+  it('clicking the count triggers onClick', async () => {
+    const user = userEvent.setup();
+    const handleClick = vi.fn();
+    render(<Chip title="Open" value="open" count={12} onClick={handleClick} />);
+
+    await user.click(screen.getByText('12'));
+    expect(handleClick).toHaveBeenCalledWith(expect.anything(), 'open');
+  });
+
+  it('is a button that reports whether it is selected', () => {
+    const { rerender } = render(<Chip title="Open" value="open" filled={false} onClick={() => {}} />);
+    expect(screen.getByRole('button').getAttribute('aria-pressed')).toBe('false');
+
+    rerender(<Chip title="Open" value="open" filled onClick={() => {}} />);
+    expect(screen.getByRole('button').getAttribute('aria-pressed')).toBe('true');
+
+    rerender(<Chip title="Open" value="open" onClick={() => {}} />);
+    expect(screen.getByRole('button').hasAttribute('aria-pressed')).toBe(false);
   });
 });
