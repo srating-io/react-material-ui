@@ -56,6 +56,19 @@ describe('Chip', () => {
     expect(container.textContent).toBe('Open');
   });
 
+  it('lets the caller color the count, selected or not', () => {
+    const { rerender } = render(<Chip title="Open" value="open" count={12} countStyle={{ backgroundColor: 'rgb(1, 2, 3)', color: 'rgb(4, 5, 6)' }} />);
+    const getBox = () => screen.getByText('12').parentElement as HTMLElement;
+    expect(getBox().style.backgroundColor).toBe('rgb(1, 2, 3)');
+    expect(getBox().style.color).toBe('rgb(4, 5, 6)');
+
+    rerender(<Chip title="Open" value="open" count={12} filled countStyle={{ backgroundColor: 'rgb(1, 2, 3)' }} />);
+    expect(getBox().style.backgroundColor).toBe('rgb(1, 2, 3)');
+
+    rerender(<Chip title="Open" value="open" count={12} />);
+    expect(getBox().style.backgroundColor).not.toBe('rgb(1, 2, 3)');
+  });
+
   it('clicking the count triggers onClick', async () => {
     const user = userEvent.setup();
     const handleClick = vi.fn();

@@ -16,6 +16,7 @@ export const Chip = (
     onClick,
     onDelete,
     style = {},
+    countStyle = {},
   }:
   {
     title: string;
@@ -29,6 +30,8 @@ export const Chip = (
     onClick?: (e: React.SyntheticEvent, value: string | number) => void
     onDelete?: (e: React.SyntheticEvent, value: string | number) => void
     style?: React.CSSProperties;
+    /** merged last onto the count box, a backgroundColor here replaces the blue and the selected green */
+    countStyle?: React.CSSProperties;
   },
 ) => {
   const theme = useTheme();
@@ -89,7 +92,8 @@ export const Chip = (
   // white in both modes, the contrast helper picks a dark that is hard to read on the green
   const countColor = theme.mode === 'dark' ? theme.text.primary : theme.success.contrastText;
 
-  const countStyle: React.CSSProperties = {
+  const countBoxStyle: React.CSSProperties = {
+    color: countColor,
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -99,6 +103,7 @@ export const Chip = (
     // out to the chip's own edge, past its padding
     margin: onDelete ? '0px 0px 0px 10px' : '0px -12px 0px 10px',
     backgroundColor: countBackground,
+    ...countStyle,
   };
 
   const handleClick = (e: React.MouseEvent) => {
@@ -143,8 +148,8 @@ export const Chip = (
     >
       <Typography style = {textStyle} type = 'caption'>{title}</Typography>
       {hasCount ? (
-        <span style={countStyle}>
-          <Typography style = {{ color: countColor, fontWeight: 700, lineHeight: 'initial' }} type = 'caption'>{count}</Typography>
+        <span style={countBoxStyle}>
+          <Typography style = {{ color: 'inherit', fontWeight: 700, lineHeight: 'initial' }} type = 'caption'>{count}</Typography>
         </span>
       ) : ''}
       {onDelete ? (
