@@ -29,6 +29,32 @@ describe('Info', () => {
     expect(container.querySelector('svg')).toBeNull();
   });
 
+  it('is outlined with a light tint by default', () => {
+    render(<Info>Saved</Info>);
+    expect(getComputedStyle(screen.getByRole('status')).backgroundColor).not.toBe('rgb(41, 182, 246)');
+  });
+
+  it('fills with the color of the type, with dark text on the dark theme', () => {
+    render(<Info variant = 'filled'>Saved</Info>);
+    const style = getComputedStyle(screen.getByRole('status'));
+    expect(style.backgroundColor).toBe('rgb(41, 182, 246)');
+    expect(style.color).toBe('rgb(18, 18, 18)');
+  });
+
+  it('fills with white text on the light theme', () => {
+    render(<Info variant = 'filled' type = 'success'>Saved</Info>, { theme: 'light' });
+    const style = getComputedStyle(screen.getByRole('status'));
+    expect(style.backgroundColor).toBe('rgb(46, 125, 50)');
+    expect(style.color).toBe('rgb(255, 255, 255)');
+  });
+
+  it('lets the caller style win', () => {
+    render(<Info variant = 'filled' style = {{ backgroundColor: '#7b1fa2', color: '#ffffff' }}>Saved</Info>);
+    const style = getComputedStyle(screen.getByRole('status'));
+    expect(style.backgroundColor).toBe('rgb(123, 31, 162)');
+    expect(style.color).toBe('rgb(255, 255, 255)');
+  });
+
   it('renders on the server', () => {
     expect(renderToString(<ThemeProvider theme = 'dark'><Info title = 'Heads up' type = 'warning' /></ThemeProvider>)).toContain('Heads up');
   });
