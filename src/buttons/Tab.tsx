@@ -73,8 +73,20 @@ export const Tab = (
     ...buttonStyle,
   };
 
+  if (disabled) {
+    bStyle.color = theme.text.disabled;
+    bStyle.cursor = 'not-allowed';
+  }
+
+  const handleClick = (e: React.SyntheticEvent) => {
+    // the wrapper takes the click, so disabling the button does not cover its padding
+    if (!disabled) {
+      onClick(e, value);
+    }
+  };
+
   return (
-    <div ref = {ref} className = {Style.getStyleClassName(cStyle)} onClick={(e) => { onClick(e, value); }}>
+    <div ref = {ref} className = {Style.getStyleClassName(cStyle)} onClick = {handleClick}>
       <button
         type="button"
         className = {Style.getStyleClassName(bStyle)}

@@ -28,4 +28,19 @@ describe('Tab', () => {
     const button = screen.getByRole('button', { name: /active tab/i });
     expect(document.body.contains(button)).toBe(true);
   });
+
+  it('greys out when disabled, and ignores a click anywhere on it', async () => {
+    const user = userEvent.setup();
+    const handleClick = vi.fn();
+
+    render(<Tab title="Archive" value="archive" disabled selected={false} onClick={handleClick} />);
+    const button = screen.getByRole('button') as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(getComputedStyle(button).color).toBe('rgb(128, 128, 128)');
+    expect(getComputedStyle(button).cursor).toBe('not-allowed');
+
+    await user.click(button);
+    await user.click(button.parentElement as HTMLElement);
+    expect(handleClick).not.toHaveBeenCalled();
+  });
 });

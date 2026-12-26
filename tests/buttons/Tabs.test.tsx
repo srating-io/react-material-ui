@@ -57,6 +57,12 @@ describe('Tabs', () => {
     expect(document.activeElement).toBe(tab('One'));
   });
 
+  it('greys out a disabled option, whatever the buttonStyle', () => {
+    render(<Tabs options = {options} value = 'one' onChange = {() => {}} buttonStyle = {{ color: '#ff0000' }} />);
+    expect(getComputedStyle(tab('Two')).cursor).toBe('not-allowed');
+    expect(getComputedStyle(tab('Two')).color).not.toBe(getComputedStyle(tab('One')).color);
+  });
+
   it('leaves a Tab on its own as a plain button', () => {
     render(<Tab title = 'Alone' value = {1} selected onClick = {() => {}} />);
     expect(screen.getByRole('button', { name: 'Alone' }).hasAttribute('aria-selected')).toBe(false);

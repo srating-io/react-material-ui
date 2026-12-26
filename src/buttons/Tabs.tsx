@@ -1,6 +1,5 @@
 'use client';
 
-import { useTheme } from '../contexts/themeContext.tsx';
 import { Style } from '@esmalley/ts-utils';
 import { useEffect, useRef } from 'react';
 import { Tab } from './Tab.tsx';
@@ -39,7 +38,6 @@ export const Tabs = <T extends string | number>(
     buttonStyle?: React.CSSProperties;
   },
 ) => {
-  const theme = useTheme();
   const listRef = useRef<HTMLDivElement | null>(null);
   const hasScrolled = useRef(false);
 
@@ -111,9 +109,9 @@ export const Tabs = <T extends string | number>(
             tabIndex = {option.value === tabStop ? 0 : -1}
             ariaControls = {isSelected ? panelId : undefined}
             containerStyle = {{ flexShrink: 0, ...tabStyle }}
-            buttonStyle = {option.disabled ? { ...buttonStyle, color: theme.text.disabled, cursor: 'not-allowed' } : buttonStyle}
+            buttonStyle = {buttonStyle}
             onClick = {() => {
-              if (!option.disabled && !isSelected) {
+              if (!isSelected) {
                 onChange(option.value);
               }
             }}
