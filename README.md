@@ -61,6 +61,7 @@ The library includes a wide variety of components categorized as follows:
 - CodeBlock
 - Avatar
 - Divider
+- Badge
 
 ### 🍔 Menu
 - Menu
