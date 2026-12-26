@@ -64,6 +64,7 @@ The library includes a wide variety of components categorized as follows:
 - Badge
 
 ### 🍔 Menu
+- Breadcrumbs
 - Menu
 - MenuItem
 - MenuList (Text and Icon variants)
