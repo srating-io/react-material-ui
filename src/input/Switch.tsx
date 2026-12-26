@@ -118,7 +118,10 @@ export const Switch: React.FC<SwitchProps> = ({
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault(); // Prevent scrolling when pressing Space
-      handleToggle();
+      // holding the key down would flip it back and forth
+      if (!e.repeat) {
+        handleToggle();
+      }
     }
   };
 
