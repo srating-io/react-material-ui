@@ -21,6 +21,7 @@ The library includes a wide variety of components categorized as follows:
 - Tab
 
 ### 📦 Containers & Layout
+- Accordion
 - Chip
 - Paper
 - Slab
@@ -32,6 +33,7 @@ The library includes a wide variety of components categorized as follows:
 - TextInput
 - Textarea
 - Select
+- Autocomplete
 - MultiSelect
 - Switch
 - Date Input
@@ -55,7 +57,9 @@ The library includes a wide variety of components categorized as follows:
 
 ### 📜 Text & Display
 - Typography
+- Info
 - CodeBlock
+- Avatar
 - Divider
 - Badge
 

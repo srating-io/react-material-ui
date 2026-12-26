@@ -9,6 +9,9 @@ export const MenuItem = (
     active = false,
     onClick,
     style = {},
+    id,
+    role,
+    selected,
     children,
   }:
   {
@@ -16,6 +19,10 @@ export const MenuItem = (
     active?: boolean,
     onClick?: () => void,
     style?: React.CSSProperties;
+    id?: string;
+    role?: string;
+    /** the chosen row, as opposed to `active`, the highlighted one */
+    selected?: boolean;
     children: React.ReactNode;
   },
 ) => {
@@ -65,7 +72,15 @@ export const MenuItem = (
 
 
   return (
-    <li className={`${Style.getStyleClassName(liStyle)} ${hoverCSS}`} tabIndex={-1} onClick={handleClick}>
+    <li
+      id = {id}
+      role = {role}
+      aria-selected = {selected}
+      aria-disabled = {disabled || undefined}
+      className={`${Style.getStyleClassName(liStyle)} ${hoverCSS}`}
+      tabIndex={-1}
+      onClick={handleClick}
+    >
       {children}
     </li>
   );

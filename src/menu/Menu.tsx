@@ -2,7 +2,7 @@
 
 // import { useTheme } from '../contexts/themeContext.tsx';
 import ReactDOM from 'react-dom';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Paper } from '../container/Paper.tsx';
 import { Dimensions, useWindowDimensions } from '../hooks/useWindowDimensions.ts';
 import CloseIcon from '@esmalley/react-material-icons/Close';
@@ -21,6 +21,8 @@ export type MenuOption = {
   selectable: boolean;
   group?: string;
   disabled?: boolean;
+  /** marks the chosen row for a screen reader, it does not change how the row looks */
+  selected?: boolean;
   label?: string;
   onSelect?: (option: onSelectValue) => void;
   secondaryLabel?: string;
@@ -83,6 +85,10 @@ export const Menu = (
     showCloseButton = false,
     useAnchorWidth = false,
     elevateAnchor = false,
+    role = 'menu',
+    id: idProp,
+    ariaLabel,
+    onActiveChange,
     style = {},
     ...props
   }:
@@ -95,6 +101,12 @@ export const Menu = (
     showCloseButton?: boolean;
     useAnchorWidth?: boolean;
     elevateAnchor?: boolean;
+    /** 'listbox' when the rows are values to pick from, 'menu' when they are actions */
+    role?: 'menu' | 'listbox';
+    id?: string;
+    ariaLabel?: string;
+    /** focus stays on the anchor, so it needs the highlighted row's id for aria-activedescendant */
+    onActiveChange?: (id: string | undefined) => void;
     style?: React.CSSProperties;
   },
 ) => {
@@ -114,6 +126,11 @@ export const Menu = (
   const [anchorHole, setAnchorHole] = useState<{ top: number; left: number; right: number; bottom: number } | null>(null);
 
   const [activeIndex, setActiveIndex] = useState(-1); // For keyboard navigation
+
+  const generatedId = useId();
+  const id = idProp || generatedId;
+  const itemRole = role === 'listbox' ? 'option' : 'menuitem';
+  const activeId = open && activeIndex >= 0 ? `${id}-${activeIndex}` : undefined;
 
   // Store the determined transform origin for CSS
   // const [finalTransformOrigin, setFinalTransformOrigin] = useState<{ x: string, y: string } | null>(null);
@@ -229,6 +246,16 @@ export const Menu = (
     setActiveIndex(-1);
   }, [optionsKey]);
 
+  useEffect(() => {
+    if (activeId) {
+      // a long menu scrolls, and the highlight would walk out of view
+      document.getElementById(activeId)?.scrollIntoView?.({ block: 'nearest' });
+    }
+    if (onActiveChange) {
+      onActiveChange(activeId);
+    }
+  }, [activeId]);
+
 
   // Effect to get the 'menu-root' DOM node once on mount
   useEffect(() => {
@@ -261,7 +288,8 @@ export const Menu = (
 
       // If the menu is taller than the available space below, just cap the height
       // so the user can scroll inside it. Never push it upward.
-      if (menuRect.height > spaceBelow) {
+      // scrollHeight, since the rendered height is already capped when the rows change while open
+      if (Math.max(menuRect.height, menuContentRef.current.scrollHeight) > spaceBelow) {
         finalMaxHeight = spaceBelow;
       }
 
@@ -324,7 +352,7 @@ export const Menu = (
       //   setFinalTransformOrigin({ x: String(finalOriginX), y: String(finalOriginY) });
       // }
     }
-  }, [open, anchor, menuRootRef, menuContentRef.current, width, anchor?.clientWidth]);
+  }, [open, anchor, menuRootRef, menuContentRef.current, width, anchor?.clientWidth, optionsKey]);
 
 
 
@@ -335,7 +363,7 @@ export const Menu = (
       return current;
     }
 
-    if (options[nextIndex].selectable) {
+    if (options[nextIndex].selectable && !options[nextIndex].disabled) {
       return nextIndex;
     }
 
@@ -348,7 +376,7 @@ export const Menu = (
       return current;
     }
 
-    if (options[prevIndex].selectable) {
+    if (options[prevIndex].selectable && !options[prevIndex].disabled) {
       return prevIndex;
     }
 
@@ -488,7 +516,7 @@ export const Menu = (
       {backdrop}
       <Paper style={paperStyle} ref = {menuContentRef} transparency={0.95}>
         {showCloseButton ? closeContainer : ''}
-        <MenuList>
+        <MenuList id = {id} role = {role} ariaLabel = {ariaLabel}>
           {options.map((option, index) => {
             const handleIt = () => {
               if (option.onSelect && !option.disabled) {
@@ -501,14 +529,20 @@ export const Menu = (
             if (option.group && !(option.group in group_x_decorated)) {
               group_x_decorated[option.group] = true;
 
-              groupLabel = <div style = {{ padding: '0px 5px' }}><Typography type = 'body1' style = {{ color: theme.text.secondary }}>{option.group}</Typography></div>;
+              groupLabel = <div role = 'presentation' style = {{ padding: '0px 5px' }}><Typography type = 'body1' style = {{ color: theme.text.secondary }}>{option.group}</Typography></div>;
             }
 
             if (option.customLabel) {
               return (
                 <React.Fragment key={option.value ?? `row-${index}`}>
                   {groupLabel}
-                  <div key = {index} onClick={handleIt}>
+                  <div
+                    key = {index}
+                    id = {`${id}-${index}`}
+                    role = {option.selectable ? itemRole : 'presentation'}
+                    aria-selected = {role === 'listbox' && option.selectable ? !!option.selected : undefined}
+                    onClick={handleIt}
+                  >
                     {option.customLabel}
                   </div>
                 </React.Fragment>
@@ -517,7 +551,16 @@ export const Menu = (
             return (
               <React.Fragment key={option.value ?? `row-${index}`}>
                 {groupLabel}
-                <MenuItem key = {option.value} style = {option.style || {}} onClick={handleIt} active = {activeIndex === index} disabled = {option.disabled}>
+                <MenuItem
+                  key = {option.value}
+                  id = {`${id}-${index}`}
+                  role = {option.selectable ? itemRole : 'presentation'}
+                  selected = {role === 'listbox' && option.selectable ? !!option.selected : undefined}
+                  style = {option.style || {}}
+                  onClick={handleIt}
+                  active = {activeIndex === index}
+                  disabled = {option.disabled}
+                >
                   {option.icon ? <MenuListIcon>{option.icon}</MenuListIcon> : ''}
                   <MenuListText primary={option.label || 'Unknown'} secondary={option.secondaryLabel || undefined} />
                 </MenuItem>
