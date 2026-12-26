@@ -39,6 +39,7 @@ The library includes a wide variety of components categorized as follows:
 - Switch
 - Date Input
 - MultiPicker
+- RadioGroup
 
 ### 📋 Tables
 - Table
