@@ -8,7 +8,7 @@ import { useTheme } from '../contexts/themeContext.tsx';
 // import { Dimensions, useWindowDimensions } from '../hooks/useWindowDimensions.ts';
 import { Color, Objector, Style } from '@esmalley/ts-utils';
 import { HTMLAttributes, RefObject } from 'react';
-import { BadgeMark } from '../display/_BadgeMark.tsx';
+import { Badge } from '../display/Badge.tsx';
 
 export interface IconButtonProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onClick'> {
   icon: React.JSX.Element;
@@ -124,11 +124,17 @@ export const IconButton: React.FC<IconButtonProps> = ({
       className = {Style.getStyleClassName(cStyle)}
       onClick={(e) => { onClick(e, value); }}
     >
-      <button type={htmlType} className = {Style.getStyleClassName(bStyle)} autoFocus = {autoFocus} disabled = {disabled}>
-        {icon}
-      </button>
-
-      <BadgeMark count = {badge} style = {{ position: 'absolute', bottom: 0, right: 0 }} />
+      {/* the wrapper fills the container, so the badge sits in the corner of a circle and not of the icon */}
+      <Badge
+        count = {badge}
+        position = 'bottom-right'
+        style = {{ transform: 'none' }}
+        containerStyle = {{ flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' }}
+      >
+        <button type={htmlType} className = {Style.getStyleClassName(bStyle)} autoFocus = {autoFocus} disabled = {disabled}>
+          {icon}
+        </button>
+      </Badge>
     </div>
   );
 };

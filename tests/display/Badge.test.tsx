@@ -26,6 +26,21 @@ describe('Badge', () => {
     expect(screen.queryByText('99+')).not.toBeNull();
   });
 
+  it('keeps the IconButton badge inside its bottom-right corner', () => {
+    render(<IconButton icon = {<i />} value = 'a' onClick = {() => {}} badge = {3} />);
+    const style = getComputedStyle(screen.getByText('3'));
+    expect(style.bottom).toBe('0px');
+    expect(style.right).toBe('0px');
+    expect(style.transform).toBe('none');
+  });
+
+  it('does not remount what it wraps when the count appears', () => {
+    const { container, rerender } = render(<Badge count = {0}><input /></Badge>);
+    const input = container.querySelector('input');
+    rerender(<Badge count = {1}><input /></Badge>);
+    expect(container.querySelector('input')).toBe(input);
+  });
+
   it('renders on the server', () => {
     expect(renderToString(<ThemeProvider theme = 'dark'><Badge count = {3}>x</Badge></ThemeProvider>)).toContain('3');
   });
