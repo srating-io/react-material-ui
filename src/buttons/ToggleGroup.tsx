@@ -12,7 +12,7 @@ export type ToggleOption<T extends string | number = string | number> = {
 
 type ToggleGroupBaseProps<T extends string | number> = {
   options: ToggleOption<T>[];
-  /** show only the icons, the labels are still read out */
+  /** show only the icons, the labels are still read out. An option without an icon keeps its label */
   iconOnly?: boolean;
   /** stretch across the container, every button the same width */
   fullWidth?: boolean;
@@ -65,7 +65,7 @@ export const ToggleGroup = <T extends string | number>(props: ToggleGroupProps<T
     ...style,
   };
 
-  const getButtonStyle = (index: number, picked: boolean, blocked: boolean) => {
+  const getButtonStyle = (index: number, picked: boolean, blocked: boolean, labelHidden: boolean) => {
     // the group cannot hide its overflow, that would cut the focus ring off
     const left = index === 0 ? 3 : 0;
     const right = index === options.length - 1 ? 3 : 0;
@@ -78,7 +78,7 @@ export const ToggleGroup = <T extends string | number>(props: ToggleGroupProps<T
       flex: fullWidth ? '1 1 0' : '0 1 auto',
       minWidth: 0,
       minHeight: 34,
-      padding: iconOnly ? '4px 10px' : '4px 14px',
+      padding: labelHidden ? '4px 10px' : '4px 14px',
       border: 'none',
       borderLeft: index === 0 ? 'none' : `1px solid ${borderColor}`,
       borderRadius: `${left}px ${right}px ${right}px ${left}px`,
@@ -102,20 +102,22 @@ export const ToggleGroup = <T extends string | number>(props: ToggleGroupProps<T
       {options.map((option, index) => {
         const picked = isPicked(option.value);
         const blocked = disabled || Boolean(option.disabled);
+        // without an icon there would be nothing left to see
+        const labelHidden = iconOnly && Boolean(option.icon);
 
         return (
           <button
             key = {option.value}
             type = 'button'
-            className = {Style.getStyleClassName(getButtonStyle(index, picked, blocked))}
+            className = {Style.getStyleClassName(getButtonStyle(index, picked, blocked, labelHidden))}
             disabled = {blocked}
             aria-pressed = {picked}
-            aria-label = {iconOnly ? option.label : undefined}
-            title = {iconOnly ? option.label : undefined}
+            aria-label = {labelHidden ? option.label : undefined}
+            title = {labelHidden ? option.label : undefined}
             onClick = {() => handleClick(option.value)}
           >
             {option.icon}
-            {iconOnly ? '' : <span style = {{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{option.label}</span>}
+            {labelHidden ? '' : <span style = {{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{option.label}</span>}
           </button>
         );
       })}

@@ -44,6 +44,13 @@ describe('ToggleGroup', () => {
     expect(button('Grid').textContent).toBe('');
   });
 
+  it('keeps the label of an option without an icon when only icons show', () => {
+    render(<ToggleGroup iconOnly options = {[{ label: 'Grid', value: 1, icon: <i /> }, { label: 'List', value: 2 }]} value = {1} onChange = {() => {}} />);
+    expect(button('Grid').textContent).toBe('');
+    expect(button('List').textContent).toBe('List');
+    expect(button('List').hasAttribute('title')).toBe(false);
+  });
+
   it('renders on the server', () => {
     expect(renderToString(<ThemeProvider theme = 'dark'><ToggleGroup options = {options} value = 'day' onChange = {() => {}} /></ThemeProvider>)).toContain('Week');
   });
