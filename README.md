@@ -17,10 +17,13 @@ The library includes a wide variety of components categorized as follows:
 
 ### 🔘 Buttons
 - Button
+- ToggleGroup
 - IconButton
 - Tab
+- Tabs
 
 ### 📦 Containers & Layout
+- Accordion
 - Chip
 - Paper
 - Slab
@@ -32,10 +35,14 @@ The library includes a wide variety of components categorized as follows:
 - TextInput
 - Textarea
 - Select
+- Autocomplete
 - MultiSelect
+- Checkbox
 - Switch
+- Slider
 - Date Input
 - MultiPicker
+- RadioGroup
 
 ### 📋 Tables
 - Table
@@ -55,13 +62,18 @@ The library includes a wide variety of components categorized as follows:
 
 ### 📜 Text & Display
 - Typography
+- Info
 - CodeBlock
+- Avatar
 - Divider
+- Badge
 
 ### 🍔 Menu
+- Breadcrumbs
 - Menu
 - MenuItem
 - MenuList (Text and Icon variants)
+- Pagination
 
 ### 🗓️ Other
 - Calendar

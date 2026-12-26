@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Calendar } from '../calendar/Calendar.tsx';
 import { TextInput } from './TextInput.tsx';
 import { Plane } from '../overlay/Plane.tsx';
+import { isRestoringFocus } from '../overlay/_useFocusTrap.ts';
 import { Paper } from '../container/Paper.tsx';
 import { useTheme } from '../contexts/themeContext.tsx';
 
@@ -333,6 +334,10 @@ export const DateInput: React.FC<DateInputProps> = (props) => {
     if (skipOpenRef.current) {
       skipOpenRef.current = false; // Reset the flag
       return; // Do nothing
+    }
+    // a closing modal hands focus back here, which is not someone asking for the calendar
+    if (isRestoringFocus()) {
+      return;
     }
     // setIsTouched(true);
     setIsOpen(true);

@@ -6,10 +6,16 @@ import { Style } from '@esmalley/ts-utils';
 export const MenuList = (
   {
     style = {},
+    id,
+    role,
+    ariaLabel,
     children,
   }:
   {
     style?: React.CSSProperties;
+    id?: string;
+    role?: string;
+    ariaLabel?: string;
     children: React.ReactNode;
   },
 ) => {
@@ -24,7 +30,7 @@ export const MenuList = (
 
 
   return (
-    <ul className={`${Style.getStyleClassName(ulStyle)}`} tabIndex={-1}>
+    <ul id = {id} role = {role} aria-label = {ariaLabel} className={`${Style.getStyleClassName(ulStyle)}`} tabIndex={-1}>
       {children}
     </ul>
   );

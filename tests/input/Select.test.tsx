@@ -49,6 +49,31 @@ describe('Select', () => {
     expect(handleChange).toHaveBeenCalledWith('cherry');
   });
 
+  it('can be picked from with the keyboard alone', async () => {
+    const user = userEvent.setup();
+    const handleChange = vi.fn();
+    render(<Select options={options} label="Fruit" onChange={handleChange} />);
+    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+
+    // focus opens it, Escape closes it, and Space has to be able to bring it back
+    await user.tab();
+    expect(document.activeElement).toBe(trigger);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    await user.keyboard('{Escape}');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    await user.keyboard(' ');
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    const active = document.getElementById(trigger.getAttribute('aria-activedescendant') || '');
+    expect(active?.textContent).toBe('Banana');
+
+    await user.keyboard('{Enter}');
+    expect(handleChange).toHaveBeenCalledWith('banana');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it('renders error message when error and errorMessage are provided', () => {
     render(
       <Select

@@ -3,6 +3,7 @@
 import { Style } from '@esmalley/ts-utils';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
+import { useOverlay } from './_overlayStack.ts';
 
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -50,14 +51,9 @@ export const Plane = (
     // We wait for onAnimationEnd to do that.
   }, [open]);
 
-  // Handle ESC key to close
-  useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose(e);
-      }
-    };
+  useOverlay({ open, onEscape: onClose });
 
+  useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (contentRef.current && !contentRef.current.contains(event.target as Node)) {
         setIsVisible(false);
@@ -66,12 +62,10 @@ export const Plane = (
     };
 
     if (open) {
-      window.addEventListener('keydown', handleEsc);
       document.addEventListener('mousedown', handleClickOutside);
     }
 
     return () => {
-      window.removeEventListener('keydown', handleEsc);
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [open, onClose]);
