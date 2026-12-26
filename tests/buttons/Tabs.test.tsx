@@ -57,6 +57,16 @@ describe('Tabs', () => {
     expect(document.activeElement).toBe(tab('One'));
   });
 
+  it('shows the count of an option inside its tab, and hides a count of 0', () => {
+    const { rerender } = render(<Tabs options = {[{ label: 'Unread', value: 'unread', badge: 3 }]} value = 'unread' onChange = {() => {}} />);
+    expect(screen.getByRole('tab').textContent).toBe('Unread3');
+    // Tabs scrolls by the offset of the button's parent, so nothing may sit between the two
+    expect(screen.getByRole('tab').parentElement?.parentElement).toBe(screen.getByRole('tablist'));
+
+    rerender(<Tabs options = {[{ label: 'Unread', value: 'unread', badge: 0 }]} value = 'unread' onChange = {() => {}} />);
+    expect(screen.getByRole('tab').textContent).toBe('Unread');
+  });
+
   it('greys out a disabled option, whatever the buttonStyle', () => {
     render(<Tabs options = {options} value = 'one' onChange = {() => {}} buttonStyle = {{ color: '#ff0000' }} />);
     expect(getComputedStyle(tab('Two')).cursor).toBe('not-allowed');

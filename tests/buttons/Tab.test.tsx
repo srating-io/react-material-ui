@@ -29,6 +29,13 @@ describe('Tab', () => {
     expect(document.body.contains(button)).toBe(true);
   });
 
+  it('shows a count after the title, and hides a count of 0', () => {
+    const { rerender } = render(<Tab title="Unread" value="unread" badge={120} selected={false} onClick={() => {}} />);
+    expect(screen.getByRole('button').textContent).toBe('Unread99+');
+    rerender(<Tab title="Unread" value="unread" badge={0} selected={false} onClick={() => {}} />);
+    expect(screen.getByRole('button').textContent).toBe('Unread');
+  });
+
   it('greys out when disabled, and ignores a click anywhere on it', async () => {
     const user = userEvent.setup();
     const handleClick = vi.fn();

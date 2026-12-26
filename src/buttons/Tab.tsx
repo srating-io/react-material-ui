@@ -4,6 +4,7 @@ import { useTheme } from '../contexts/themeContext.tsx';
 // import { Dimensions, useWindowDimensions } from '../hooks/useWindowDimensions.ts';
 import { Color, Style } from '@esmalley/ts-utils';
 import { RefObject } from 'react';
+import { Badge } from '../display/Badge.tsx';
 
 export const Tab = (
   {
@@ -14,6 +15,7 @@ export const Tab = (
     containerStyle = {},
     buttonStyle = {},
     disabled = false,
+    badge = 0,
     role,
     tabIndex,
     ariaControls,
@@ -27,6 +29,8 @@ export const Tab = (
     containerStyle?: React.CSSProperties;
     buttonStyle?: React.CSSProperties;
     disabled?: boolean;
+    /** a count after the title, 0 hides it */
+    badge?: number;
     /** Tabs sets these three, a tab on its own is a plain button */
     role?: 'tab';
     tabIndex?: number;
@@ -96,7 +100,10 @@ export const Tab = (
         aria-selected = {role ? selected : undefined}
         aria-controls = {ariaControls}
       >
-        {title}
+        {/* in the flow rather than on the corner, so it cannot cover the title or the next tab */}
+        <Badge count = {badge} style = {{ position: 'static', transform: 'none', marginLeft: 6 }} containerStyle = {{ alignItems: 'center' }}>
+          {title}
+        </Badge>
       </button>
     </div>
   );

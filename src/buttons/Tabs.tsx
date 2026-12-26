@@ -8,6 +8,8 @@ export type TabOption<T extends string | number = string | number> = {
   label: string;
   value: T;
   disabled?: boolean;
+  /** a count after the label, 0 hides it */
+  badge?: number;
 };
 
 /**
@@ -105,6 +107,7 @@ export const Tabs = <T extends string | number>(
             value = {option.value}
             selected = {isSelected}
             disabled = {option.disabled}
+            badge = {option.badge}
             role = 'tab'
             tabIndex = {option.value === tabStop ? 0 : -1}
             ariaControls = {isSelected ? panelId : undefined}
