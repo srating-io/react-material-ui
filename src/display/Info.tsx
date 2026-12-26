@@ -9,7 +9,7 @@ import InfoIcon from '@esmalley/react-material-icons/Info';
 import WarningIcon from '@esmalley/react-material-icons/Warning';
 import { Color, Style } from '@esmalley/ts-utils';
 
-export type AlertType = 'info' | 'success' | 'warning' | 'error';
+export type InfoType = 'info' | 'success' | 'warning' | 'error';
 
 const ICONS = {
   info: InfoIcon,
@@ -21,7 +21,7 @@ const ICONS = {
 /**
  * A message that stays on the page. For one that goes away on its own, use a Toast.
  */
-export const Alert = (
+export const Info = (
   {
     type = 'info',
     title,
@@ -32,13 +32,13 @@ export const Alert = (
     children,
   }:
   {
-    type?: AlertType;
+    type?: InfoType;
     title?: string;
     /** replaces the icon of the type, null removes it */
     icon?: React.JSX.Element | null;
     /** a Button or a link, on the right */
     action?: React.ReactNode;
-    /** shows a close button. Hiding the alert is up to the caller */
+    /** shows a close button. Hiding it is up to the caller */
     onClose?: () => void;
     style?: React.CSSProperties;
     children?: React.ReactNode;
@@ -48,7 +48,7 @@ export const Alert = (
   const color = theme[type].main;
   const Icon = ICONS[type];
 
-  const alertStyle: React.CSSProperties = {
+  const infoStyle: React.CSSProperties = {
     display: 'flex',
     alignItems: 'flex-start',
     flexWrap: 'wrap',
@@ -74,7 +74,7 @@ export const Alert = (
 
   return (
     // alert interrupts a screen reader, status waits its turn
-    <div className = {Style.getStyleClassName(alertStyle)} role = {type === 'error' || type === 'warning' ? 'alert' : 'status'}>
+    <div className = {Style.getStyleClassName(infoStyle)} role = {type === 'error' || type === 'warning' ? 'alert' : 'status'}>
       {icon === null ? '' : <span style = {{ display: 'flex', color }}>{icon || <Icon style = {{ fontSize: 22 }} />}</span>}
       <div style = {{ flex: '1 1 160px', minWidth: 0 }}>
         {title ? <Typography type = 'body1' style = {{ color: 'inherit', fontWeight: 500 }}>{title}</Typography> : ''}

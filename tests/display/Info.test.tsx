@@ -4,11 +4,11 @@ import { renderToString } from 'react-dom/server';
 import { render, screen } from '../test-utils.tsx';
 import userEvent from '@testing-library/user-event';
 import { ThemeProvider } from '../../src/contexts/themeContext.tsx';
-import { Alert } from '../../src/display/Alert.tsx';
+import { Info } from '../../src/display/Info.tsx';
 
-describe('Alert', () => {
+describe('Info', () => {
   it('interrupts a screen reader only for a warning or an error', () => {
-    render(<><Alert>Saved</Alert><Alert type = 'error'>Failed</Alert></>);
+    render(<><Info>Saved</Info><Info type = 'error'>Failed</Info></>);
     expect(screen.getByRole('status').textContent).toBe('Saved');
     expect(screen.getByRole('alert').textContent).toBe('Failed');
   });
@@ -16,20 +16,20 @@ describe('Alert', () => {
   it('has a close button only when it can close', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
-    const { rerender } = render(<Alert>Saved</Alert>);
+    const { rerender } = render(<Info>Saved</Info>);
     expect(screen.queryByRole('button')).toBeNull();
 
-    rerender(<Alert onClose = {onClose}>Saved</Alert>);
+    rerender(<Info onClose = {onClose}>Saved</Info>);
     await user.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledOnce();
   });
 
   it('can go without an icon', () => {
-    const { container } = render(<Alert icon = {null}>Saved</Alert>);
+    const { container } = render(<Info icon = {null}>Saved</Info>);
     expect(container.querySelector('svg')).toBeNull();
   });
 
   it('renders on the server', () => {
-    expect(renderToString(<ThemeProvider theme = 'dark'><Alert title = 'Heads up' type = 'warning' /></ThemeProvider>)).toContain('Heads up');
+    expect(renderToString(<ThemeProvider theme = 'dark'><Info title = 'Heads up' type = 'warning' /></ThemeProvider>)).toContain('Heads up');
   });
 });
