@@ -37,6 +37,7 @@ The library includes a wide variety of components categorized as follows:
 - MultiSelect
 - Checkbox
 - Switch
+- Slider
 - Date Input
 - MultiPicker
 - RadioGroup
