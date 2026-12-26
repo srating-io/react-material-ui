@@ -13,6 +13,7 @@ import { IconButton } from '../buttons/IconButton.tsx';
 import { Objector, Style, Color } from '@esmalley/ts-utils';
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { Menu, MenuOption } from '../menu/Menu.tsx';
+import { isRestoringFocus } from '../overlay/_useFocusTrap.ts';
 
 
 export const MultiSelect: React.FC<MultiSelectInputProps> = (props) => {
@@ -417,7 +418,8 @@ export const MultiSelect: React.FC<MultiSelectInputProps> = (props) => {
                 pointerFocusRef.current = false;
                 return;
               }
-              if (!isOpen) {
+              // a closing modal hands focus back here, which is not someone asking for the menu
+              if (!isOpen && !isRestoringFocus()) {
                 triggerMenu(e);
               }
             }}

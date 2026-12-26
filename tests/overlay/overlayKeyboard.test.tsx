@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '../test-utils.tsx';
+import { fireEvent, render, screen } from '../test-utils.tsx';
 import userEvent from '@testing-library/user-event';
 import { Modal } from '../../src/modal/Modal.tsx';
 import { Drawer } from '../../src/overlay/Drawer.tsx';
 import { Plane } from '../../src/overlay/Plane.tsx';
 import { Menu } from '../../src/menu/Menu.tsx';
 import { Tooltip } from '../../src/overlay/Tooltip.tsx';
+import { Select } from '../../src/input/Select.tsx';
+import { MultiSelect } from '../../src/input/MultiSelect.tsx';
 
 const ModalDemo = ({ children }: { children?: React.ReactNode }) => {
   const [open, setOpen] = useState(false);
@@ -152,6 +154,35 @@ describe('overlay keyboard support', () => {
     await user.keyboard('{Escape}');
     expect(document.activeElement).toBe(screen.getByText('opener'));
     expect(screen.queryByText('hint')).toBeNull();
+  });
+
+  it.each([['Select', Select], ['MultiSelect', MultiSelect]])('does not reopen a %s when a modal hands focus back to it', async (_name, Input) => {
+    const user = userEvent.setup();
+    const Demo = () => {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <Input options = {[{ label: 'Today', value: 'today' }]} label = 'Range' />
+          <button type = 'button' onClick = {() => setOpen(true)}>opener</button>
+          <Modal open = {open} onClose = {() => setOpen(false)} ariaLabel = 'demo'>content</Modal>
+        </>
+      );
+    };
+    render(<Demo />);
+    const trigger = screen.getByRole('combobox', { name: 'Range' });
+
+    await user.tab();
+    await user.keyboard('{Escape}');
+    // opens the modal without moving focus, as picking an option with Enter would
+    fireEvent.click(screen.getByText('opener'));
+    expect(document.activeElement).toBe(screen.getByRole('dialog', { name: 'demo' }));
+
+    await user.keyboard('{Escape}');
+    expect(document.activeElement).toBe(trigger);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+    await user.keyboard(' ');
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('closes a drawer on Escape', async () => {
