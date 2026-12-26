@@ -4,6 +4,7 @@ import { useTheme } from '../contexts/themeContext.tsx';
 // import { Dimensions, useWindowDimensions } from '../hooks/useWindowDimensions.ts';
 import { Color, Style } from '@esmalley/ts-utils';
 import { RefObject } from 'react';
+import { Badge } from '../display/Badge.tsx';
 
 export const Tab = (
   {
@@ -13,6 +14,11 @@ export const Tab = (
     onClick,
     containerStyle = {},
     buttonStyle = {},
+    disabled = false,
+    badge = 0,
+    role,
+    tabIndex,
+    ariaControls,
     ref = null,
   }:
   {
@@ -22,6 +28,13 @@ export const Tab = (
     onClick: (e: React.SyntheticEvent, value: string | number) => void;
     containerStyle?: React.CSSProperties;
     buttonStyle?: React.CSSProperties;
+    disabled?: boolean;
+    /** a count after the title, 0 hides it */
+    badge?: number;
+    /** Tabs sets these three, a tab on its own is a plain button */
+    role?: 'tab';
+    tabIndex?: number;
+    ariaControls?: string;
     ref?: RefObject<HTMLDivElement> | null;
   },
 ) => {
@@ -64,10 +77,33 @@ export const Tab = (
     ...buttonStyle,
   };
 
+  if (disabled) {
+    bStyle.color = theme.text.disabled;
+    bStyle.cursor = 'not-allowed';
+  }
+
+  const handleClick = (e: React.SyntheticEvent) => {
+    // the wrapper takes the click, so disabling the button does not cover its padding
+    if (!disabled) {
+      onClick(e, value);
+    }
+  };
+
   return (
-    <div ref = {ref} className = {Style.getStyleClassName(cStyle)} onClick={(e) => { onClick(e, value); }}>
-      <button type="button" className = {Style.getStyleClassName(bStyle)}>
-        {title}
+    <div ref = {ref} className = {Style.getStyleClassName(cStyle)} onClick = {handleClick}>
+      <button
+        type="button"
+        className = {Style.getStyleClassName(bStyle)}
+        disabled = {disabled}
+        role = {role}
+        tabIndex = {tabIndex}
+        aria-selected = {role ? selected : undefined}
+        aria-controls = {ariaControls}
+      >
+        {/* in the flow rather than on the corner, so it cannot cover the title or the next tab */}
+        <Badge count = {badge} style = {{ position: 'static', transform: 'none', marginLeft: 6 }} containerStyle = {{ alignItems: 'center' }}>
+          {title}
+        </Badge>
       </button>
     </div>
   );
