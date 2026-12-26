@@ -8,6 +8,7 @@ import { useTheme } from '../contexts/themeContext.tsx';
 // import { Dimensions, useWindowDimensions } from '../hooks/useWindowDimensions.ts';
 import { Color, Objector, Style } from '@esmalley/ts-utils';
 import { HTMLAttributes, RefObject } from 'react';
+import { Badge } from '../display/Badge.tsx';
 
 export interface IconButtonProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onClick'> {
   icon: React.JSX.Element;
@@ -116,26 +117,6 @@ export const IconButton: React.FC<IconButtonProps> = ({
     delete cStyle['&:hover']; // Remove hover effect
   }
 
-
-  const badgeStyle: React.CSSProperties = {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    backgroundColor: theme.red[800],
-    color: '#fff',
-    borderRadius: '50%',
-    minWidth: 16,
-    height: 16,
-    fontSize: 10,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    // padding: '0 4px',
-    fontWeight: 'bold',
-    // pointerEvents: 'none', // Ensures clicking badge triggers button click
-    zIndex: 1,
-  };
-
   return (
     <div
       ref = {ref}
@@ -143,15 +124,17 @@ export const IconButton: React.FC<IconButtonProps> = ({
       className = {Style.getStyleClassName(cStyle)}
       onClick={(e) => { onClick(e, value); }}
     >
-      <button type={htmlType} className = {Style.getStyleClassName(bStyle)} autoFocus = {autoFocus} disabled = {disabled}>
-        {icon}
-      </button>
-
-      {badge > 0 && (
-        <span className={Style.getStyleClassName(badgeStyle)}>
-          {badge > 99 ? '99+' : badge}
-        </span>
-      )}
+      {/* the wrapper fills the container, so the badge sits in the corner of a circle and not of the icon */}
+      <Badge
+        count = {badge}
+        position = 'bottom-right'
+        style = {{ transform: 'none' }}
+        containerStyle = {{ flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' }}
+      >
+        <button type={htmlType} className = {Style.getStyleClassName(bStyle)} autoFocus = {autoFocus} disabled = {disabled}>
+          {icon}
+        </button>
+      </Badge>
     </div>
   );
 };
