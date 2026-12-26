@@ -9,6 +9,7 @@ import { Menu } from '../../src/menu/Menu.tsx';
 import { Tooltip } from '../../src/overlay/Tooltip.tsx';
 import { Select } from '../../src/input/Select.tsx';
 import { MultiSelect } from '../../src/input/MultiSelect.tsx';
+import { DateInput } from '../../src/input/DateInput.tsx';
 
 const ModalDemo = ({ children }: { children?: React.ReactNode }) => {
   const [open, setOpen] = useState(false);
@@ -183,6 +184,37 @@ describe('overlay keyboard support', () => {
 
     await user.keyboard(' ');
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('does not reopen a DateInput when a modal hands focus back to it', async () => {
+    const user = userEvent.setup();
+    const Demo = () => {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <DateInput placeholder = 'Day' />
+          <button type = 'button' onClick = {() => setOpen(true)}>opener</button>
+          <Modal open = {open} onClose = {() => setOpen(false)} ariaLabel = 'demo'>content</Modal>
+        </>
+      );
+    };
+    const { container } = render(<Demo />);
+    const input = container.querySelector('input') as HTMLInputElement;
+    // the calendar is the only thing with a button for each day
+    const isCalendarOpen = () => screen.queryAllByRole('button', { name: '15' }).length > 0;
+
+    await user.tab();
+    expect(document.activeElement).toBe(input);
+    expect(isCalendarOpen()).toBe(true);
+    // not Escape: that waits for a closing animation, which jsdom never runs
+    fireEvent.mouseDown(document.body);
+    expect(isCalendarOpen()).toBe(false);
+
+    expect(document.activeElement).toBe(input);
+    fireEvent.click(screen.getByText('opener'));
+    await user.keyboard('{Escape}');
+    expect(document.activeElement).toBe(input);
+    expect(isCalendarOpen()).toBe(false);
   });
 
   it('closes a drawer on Escape', async () => {
