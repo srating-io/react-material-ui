@@ -3,6 +3,7 @@
 import React, { useRef, useState, useEffect, Profiler, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Paper } from '../container/Paper.tsx';
+import { isRestoringFocus } from './_useFocusTrap.ts';
 // import useIsTouchDevice from '@/components/hooks/useIsTouchDevice';
 
 // todo on hover might need an if width < 500 to disable if hover amount is longer than x seconds, gets buggy while scrolling
@@ -198,6 +199,12 @@ export const Tooltip = <T extends HTMLElement>(
     log('handleFocus');
     if (disableOnFocus) {
       log('disableOnFocus');
+      return;
+    }
+
+    // a closing modal hands focus back to its opener, which would leave a tooltip stuck open there
+    if (isRestoringFocus()) {
+      log('focus restored');
       return;
     }
 
