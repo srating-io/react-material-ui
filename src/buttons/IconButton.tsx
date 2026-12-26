@@ -38,6 +38,9 @@ export const IconButton: React.FC<IconButtonProps> = ({
   style = {},
   badge = 0,
   ref = null,
+  // these name the control, so they belong on the button and not on the div around it
+  'aria-label': ariaLabel,
+  'aria-describedby': ariaDescribedBy,
   ...props
 }) => {
   const theme = useTheme();
@@ -131,7 +134,7 @@ export const IconButton: React.FC<IconButtonProps> = ({
         style = {{ transform: 'none' }}
         containerStyle = {{ flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' }}
       >
-        <button type={htmlType} className = {Style.getStyleClassName(bStyle)} autoFocus = {autoFocus} disabled = {disabled}>
+        <button type={htmlType} aria-label = {ariaLabel} aria-describedby = {ariaDescribedBy} className = {Style.getStyleClassName(bStyle)} autoFocus = {autoFocus} disabled = {disabled}>
           {icon}
         </button>
       </Badge>
