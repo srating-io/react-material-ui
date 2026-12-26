@@ -35,6 +35,7 @@ The library includes a wide variety of components categorized as follows:
 - Select
 - Autocomplete
 - MultiSelect
+- Checkbox
 - Switch
 - Date Input
 - MultiPicker

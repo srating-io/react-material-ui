@@ -124,7 +124,18 @@ export interface DateInputProps extends
   }
 
 
-const useBaseInputLogic = <V = Value, T extends HTMLElement = HTMLElement>(props: BaseInputProps<V, T>) => {
+// a list is empty when it has no entries, everything else when it is falsy
+const isFalsyOrEmptyList = (val: unknown): boolean => (Array.isArray(val) ? val.length === 0 : !val);
+
+/**
+ * The state every input shares: value, focus, touched, validation and its error handler.
+ * `isEmpty` decides what fails `required`, for an input where a falsy value like 0 is an answer.
+ * Keep it a stable reference, since validation re-runs when it changes.
+ */
+export const useBaseInputLogic = <V = Value, T extends HTMLElement = HTMLElement>(
+  props: BaseInputProps<V, T>,
+  { isEmpty: isEmptyValue = isFalsyOrEmptyList }: { isEmpty?: (val: V | undefined) => boolean } = {},
+) => {
   const {
     value: valueProp,
     defaultValue,
@@ -160,14 +171,14 @@ const useBaseInputLogic = <V = Value, T extends HTMLElement = HTMLElement>(props
       const result = validator(value as V, isTouched || !!triggerValidation);
       setValidationError(!result.isValid);
       setValidationErrorMessage(result.errorMessage);
-    } else if (required && !value && (isTouched || triggerValidation)) {
+    } else if (required && isEmptyValue(value) && (isTouched || triggerValidation)) {
       setValidationError(true);
       setValidationErrorMessage('This field is required');
     } else {
       setValidationError(false);
       setValidationErrorMessage(undefined);
     }
-  }, [value, isTouched, triggerValidation, required, validator]);
+  }, [value, isTouched, triggerValidation, required, validator, isEmptyValue]);
 
   const hasError = externalError || validationError;
   const displayedErrorMessage = externalErrorMessage || validationErrorMessage;
@@ -176,10 +187,8 @@ const useBaseInputLogic = <V = Value, T extends HTMLElement = HTMLElement>(props
   useEffect(() => {
     if (!inputHandler) return;
 
-    // `!value` is false for an empty array, so a list-valued input needs its own emptiness test -
-    // otherwise an untouched, empty, required MultiSelect reports no error and a save button lets
-    // it through. Every non-array value keeps exactly the falsy test it had before.
-    const isEmpty = Array.isArray(value) ? value.length === 0 : !value;
+    // checked here as well, or an untouched required input reports no error and a save goes through
+    const isEmpty = isEmptyValue(value);
 
     const errorCallback = () => ({
       validationError: hasError || (isEmpty && required),
@@ -192,7 +201,7 @@ const useBaseInputLogic = <V = Value, T extends HTMLElement = HTMLElement>(props
         inputHandler.unregister(instanceId);
       }
     };
-  }, [inputHandler, instanceId, hasError, displayedErrorMessage, value, required]);
+  }, [inputHandler, instanceId, hasError, displayedErrorMessage, value, required, isEmptyValue]);
 
   // Generic Handlers
   const handleFocus = useCallback((e: React.FocusEvent<T>) => {
