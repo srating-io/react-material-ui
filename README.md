@@ -61,12 +61,12 @@ The library includes a wide variety of components categorized as follows:
 - Modal (including ErrorModal)
 
 ### 📜 Text & Display
-- Typography
-- Info
-- CodeBlock
 - Avatar
-- Divider
 - Badge
+- CodeBlock
+- Divider
+- Info
+- Typography
 
 ### 🍔 Menu
 - Breadcrumbs
