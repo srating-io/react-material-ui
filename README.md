@@ -33,6 +33,7 @@ The library includes a wide variety of components categorized as follows:
 - TextInput
 - Textarea
 - Select
+- Autocomplete
 - MultiSelect
 - Switch
 - Date Input

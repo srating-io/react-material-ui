@@ -16,6 +16,7 @@ export * from './display/Info.tsx';
 export * from './display/Particles.tsx';
 export * from './hooks/useKontororu.js';
 export * from './hooks/useWindowDimensions.js';
+export * from './input/Autocomplete.tsx';
 export * from './input/DateInput.tsx';
 export * from './input/Inputs.js';
 export * from './input/MultiPicker.tsx';
