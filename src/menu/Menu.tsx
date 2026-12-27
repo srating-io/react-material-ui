@@ -244,8 +244,9 @@ export const Menu = (
   const optionsKey = options.map((option) => String(option.value)).join('\u0000');
 
   useEffect(() => {
+    // on open too, or Enter would pick the row that was highlighted last time
     setActiveIndex(-1);
-  }, [optionsKey]);
+  }, [optionsKey, open]);
 
   useEffect(() => {
     if (activeId) {
