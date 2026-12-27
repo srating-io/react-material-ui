@@ -23,7 +23,41 @@ const TYPES_TO_TAGS = {
   caption: 'span',
   overline: 'span',
   inherit: 'p',
+  displayLarge: 'h1',
+  displayMedium: 'h1',
+  displaySmall: 'h1',
+  headlineLarge: 'h2',
+  headlineMedium: 'h2',
+  headlineSmall: 'h2',
+  titleLarge: 'h3',
+  titleMedium: 'h3',
+  titleSmall: 'h3',
+  bodyLarge: 'p',
+  bodyMedium: 'p',
+  bodySmall: 'p',
+  labelLarge: 'span',
+  labelMedium: 'span',
+  labelSmall: 'span',
 } as const; // Use 'as const' to ensure string literal types are preserved
+
+// Material 3 type scale: font size and line height in px, weight, letter spacing in px
+const SCALE = {
+  displayLarge: [57, 64, 400, -0.25],
+  displayMedium: [45, 52, 400, 0],
+  displaySmall: [36, 44, 400, 0],
+  headlineLarge: [32, 40, 400, 0],
+  headlineMedium: [28, 36, 400, 0],
+  headlineSmall: [24, 32, 400, 0],
+  titleLarge: [22, 28, 400, 0],
+  titleMedium: [16, 24, 500, 0.15],
+  titleSmall: [14, 20, 500, 0.1],
+  bodyLarge: [16, 24, 400, 0.5],
+  bodyMedium: [14, 20, 400, 0.25],
+  bodySmall: [12, 16, 400, 0.4],
+  labelLarge: [14, 20, 500, 0.1],
+  labelMedium: [12, 16, 500, 0.5],
+  labelSmall: [11, 16, 500, 0.5],
+} as const;
 
 // Extract the valid 'type' keys
 export type TypographyType = keyof typeof TYPES_TO_TAGS;
@@ -45,18 +79,18 @@ export interface TypographyBaseProps<T extends TypographyType> {
  */
 export type TypographyProps =
   | (TypographyBaseProps<'a'> & React.ComponentPropsWithoutRef<'a'>)
-  | (TypographyBaseProps<'h1'> & React.ComponentPropsWithoutRef<'h1'>)
-  | (TypographyBaseProps<'h2'> & React.ComponentPropsWithoutRef<'h2'>)
-  | (TypographyBaseProps<'h3'> & React.ComponentPropsWithoutRef<'h3'>)
+  | (TypographyBaseProps<'h1' | 'displayLarge' | 'displayMedium' | 'displaySmall'> & React.ComponentPropsWithoutRef<'h1'>)
+  | (TypographyBaseProps<'h2' | 'headlineLarge' | 'headlineMedium' | 'headlineSmall'> & React.ComponentPropsWithoutRef<'h2'>)
+  | (TypographyBaseProps<'h3' | 'titleLarge' | 'titleMedium' | 'titleSmall'> & React.ComponentPropsWithoutRef<'h3'>)
   | (TypographyBaseProps<'h4'> & React.ComponentPropsWithoutRef<'h4'>)
   | (TypographyBaseProps<'h5'> & React.ComponentPropsWithoutRef<'h5'>)
   | (TypographyBaseProps<'h6'> & React.ComponentPropsWithoutRef<'h6'>)
   // For tags that map to 'h6' but use a different 'type'
   | (TypographyBaseProps<'subtitle1' | 'subtitle2'> & React.ComponentPropsWithoutRef<'h6'>)
   // For tags that map to 'p'
-  | (TypographyBaseProps<'body1' | 'body2' | 'inherit'> & React.ComponentPropsWithoutRef<'p'>)
+  | (TypographyBaseProps<'body1' | 'body2' | 'inherit' | 'bodyLarge' | 'bodyMedium' | 'bodySmall'> & React.ComponentPropsWithoutRef<'p'>)
   // For tags that map to 'span'
-  | (TypographyBaseProps<'caption' | 'overline'> & React.ComponentPropsWithoutRef<'span'>);
+  | (TypographyBaseProps<'caption' | 'overline' | 'labelLarge' | 'labelMedium' | 'labelSmall'> & React.ComponentPropsWithoutRef<'span'>);
 
 export const Typography = React.forwardRef(<T extends TypographyType>(
   { children, type, style = {}, ...props }: Omit<TypographyProps, 'ref'>,
@@ -65,6 +99,15 @@ export const Typography = React.forwardRef(<T extends TypographyType>(
   const theme = useTheme();
 
   const getBaseStyle = (): React.CSSProperties => {
+    if (type in SCALE) {
+      const [fontSize, lineHeight, fontWeight, letterSpacing] = SCALE[type as keyof typeof SCALE];
+      return {
+        fontSize: `${fontSize / 16}rem`,
+        lineHeight: `${lineHeight / 16}rem`,
+        fontWeight,
+        letterSpacing: `${letterSpacing}px`,
+      };
+    }
     if (type === 'a') {
       return {
         color: theme.link.primary,
