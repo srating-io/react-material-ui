@@ -53,6 +53,7 @@ export * from './modal/ErrorModal.tsx';
 export * from './modal/Modal.tsx';
 export * from './navigation/AppBar.tsx';
 export * from './navigation/NavigationBar.tsx';
+export * from './navigation/Search.tsx';
 export * from './overlay/Drawer.tsx';
 export * from './overlay/Plane.tsx';
 export * from './overlay/Toast.tsx';
