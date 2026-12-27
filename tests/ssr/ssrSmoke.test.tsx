@@ -37,6 +37,12 @@ import {
   CodeBlock,
   Inputs,
   UXBaseline,
+  NavigationBar,
+  AppBar,
+  Search,
+  List,
+  ListItem,
+  Fab,
 } from '../../src/index.ts';
 
 const renderSSR = (ui: React.ReactElement) => {
@@ -82,6 +88,14 @@ describe('SSR Smoke Suite', () => {
         selected={['a']}
       />
     )).not.toThrow();
+  });
+
+  it('renders navigation, lists and the fab during SSR', () => {
+    expect(() => renderSSR(<NavigationBar options={[{ label: 'Home', value: 'home', icon: <i /> }]} value="home" onChange={() => {}} />)).not.toThrow();
+    expect(() => renderSSR(<AppBar title="Title" size="medium" />)).not.toThrow();
+    expect(() => renderSSR(<Search options={[]} />)).not.toThrow();
+    expect(() => renderSSR(<List><ListItem primary="One" onClick={() => {}} /></List>)).not.toThrow();
+    expect(() => renderSSR(<Fab icon={<i />} value="add" title="Add" onClick={() => {}} />)).not.toThrow();
   });
 
   it('renders tables and complex components during SSR', () => {
