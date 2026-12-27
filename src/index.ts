@@ -10,6 +10,8 @@ export * from './buttons/ToggleGroup.tsx';
 export * from './calendar/Calendar.tsx';
 export * from './container/Accordion.tsx';
 export * from './container/Chip.tsx';
+export * from './container/List.tsx';
+export * from './container/ListItem.tsx';
 export * from './container/Paper.tsx';
 export * from './container/Slab.tsx';
 export * from './container/Tile.tsx';
