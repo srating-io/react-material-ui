@@ -2,6 +2,7 @@
 
 export * from './baseline/UXBaseline.tsx';
 export * from './buttons/Button.tsx';
+export * from './buttons/Fab.tsx';
 export * from './buttons/IconButton.tsx';
 export * from './buttons/Tab.tsx';
 export * from './buttons/Tabs.tsx';
