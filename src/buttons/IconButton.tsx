@@ -6,9 +6,10 @@
 
 import { useTheme } from '../contexts/themeContext.tsx';
 // import { Dimensions, useWindowDimensions } from '../hooks/useWindowDimensions.ts';
-import { Color, Objector, Style } from '@esmalley/ts-utils';
+import { Objector, Style } from '@esmalley/ts-utils';
 import { HTMLAttributes, RefObject } from 'react';
 import { Badge } from '../display/Badge.tsx';
+import { getDisabledColor, getDisabledFill, getStateStyle } from '../_stateStyle.ts';
 
 export interface IconButtonProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onClick'> {
   icon: React.JSX.Element;
@@ -53,38 +54,28 @@ export const IconButton: React.FC<IconButtonProps> = ({
     display: 'inline-flex',
     cursor: disabled ? 'initial' : 'pointer',
     alignItems: 'center',
-    borderRadius: 8,
+    minWidth: 40,
+    minHeight: 40,
+    borderRadius: Style.getShape().full,
     backgroundColor: 'transparent',
-    transition: 'background-color 150ms cubic-bezier(0.4, 0, 0.2, 1) 0ms',
-    '&:hover': {
-      backgroundColor: theme.action.hover,
-    },
+    transition: `background-color ${Style.getMotion().fastEffects}`,
   };
 
   if (disabled) {
     cStyle.pointerEvents = 'none';
   }
 
-  const circleBackgroundColor = theme.mode === 'dark' ? theme.grey[700] : theme.grey[500];
-
   if (type === 'circle') {
     cStyle.justifyContent = 'center';
-    cStyle.backgroundColor = circleBackgroundColor;
-    cStyle.borderRadius = '50%';
+    cStyle.backgroundColor = disabled ? getDisabledFill(theme) : theme.color.secondaryContainer;
     cStyle.height = 40;
     cStyle.width = 40;
     cStyle.textAlign = 'center';
-    cStyle.transition = 'background-color 150ms cubic-bezier(0.4, 0, 0.2, 1) 0ms';
-    cStyle['&:hover'] = {
-      backgroundColor: theme.grey[600],
-    };
   }
 
   Objector.extender(cStyle, containerStyle);
 
-  const bStyle: React.CSSProperties & {
-    '&:hover'?: React.CSSProperties
-  } = {
+  const bStyle: React.CSSProperties = {
     fontWeight: 500,
     fontSize: 14,
     minHeight: 24,
@@ -95,29 +86,21 @@ export const IconButton: React.FC<IconButtonProps> = ({
     alignItems: 'center',
     cursor: 'pointer',
     border: 'none',
+    borderRadius: Style.getShape().full,
+    // fills the container, so the state layer covers all of it
+    flex: 1,
+    alignSelf: 'stretch',
+    padding: 0,
     backgroundColor: 'transparent',
-    color: theme.info.main,
+    color: type === 'circle' ? theme.color.onSecondaryContainer : theme.color.onSurfaceVariant,
+    ...getStateStyle(theme),
   };
-
-  if (type === 'circle') {
-    bStyle.color = theme.mode === 'dark' ? theme.info.light : theme.info.dark;
-  }
 
   Objector.extender(bStyle, style);
 
-  if (bStyle.backgroundColor !== 'transparent') {
-    bStyle['&:hover'] = {
-      backgroundColor: theme.mode === 'dark' ? Color.lighten(bStyle.backgroundColor as string) : Color.darken(bStyle.backgroundColor as string),
-    };
-  }
-
   if (disabled) {
-    // Disabled regular button (fill/solid)
-    // bStyle.backgroundColor = theme.grey[300]; // Light background for disabled
-    bStyle.color = theme.grey[500]; // Grey text for disabled
-    // bStyle.cursor = 'default';
-    delete bStyle['&:hover']; // Remove hover effect
-    delete cStyle['&:hover']; // Remove hover effect
+    bStyle.color = getDisabledColor(theme);
+    delete cStyle['&:hover'];
   }
 
   return (

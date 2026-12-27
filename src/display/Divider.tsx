@@ -14,7 +14,7 @@ export const Divider = (
 ) => {
   const theme = useTheme();
 
-  const hrStyle = { margin: 0, borderWidth: 0, borderStyle: 'solid', borderColor: theme.grey[600], borderBottomWidth: 'thin' };
+  const hrStyle = { margin: 0, borderWidth: 0, borderStyle: 'solid', borderColor: theme.color.outlineVariant, borderBottomWidth: 'thin' };
 
   Objector.extender(hrStyle, style);
 

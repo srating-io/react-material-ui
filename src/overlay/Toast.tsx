@@ -9,8 +9,8 @@ import { IconButton } from '../buttons/IconButton.tsx';
 import InfoIcon from '@esmalley/react-material-icons/Info';
 import WarningIcon from '@esmalley/react-material-icons/Warning';
 import CheckCircleOutlineIcon from '@esmalley/react-material-icons/CheckCircleOutline';
-import { Themes, useTheme } from '../contexts/themeContext.tsx';
-import { Objector, Style, toaster, ToastItem } from '@esmalley/ts-utils';
+import { useTheme } from '../contexts/themeContext.tsx';
+import { Color, Objector, Style, toaster, ToastItem } from '@esmalley/ts-utils';
 
 export const getToaster = () => {
   return toaster;
@@ -82,9 +82,14 @@ export const Toast = (
     display: 'flex',
     alignItems: 'center',
     minWidth: '300px',
-    maxWidth: '320px',
-    padding: '12px',
-    animation: 'toastSlideUp 0.4s cubic-bezier(0, 0, 0.2, 1) forwards',
+    maxWidth: 'min(560px, calc(100vw - 32px))',
+    minHeight: 48,
+    boxSizing: 'border-box',
+    padding: '4px 4px 4px 16px',
+    borderRadius: Style.getShape().extraSmall,
+    color: theme.color.inverseOnSurface,
+    backgroundColor: theme.color.inverseSurface,
+    animation: `toastSlideUp ${Style.getMotion().fastSpatial} forwards`,
     '@keyframes toastSlideUp': {
       '0%': {
         transform: 'translateY(100%)',
@@ -119,38 +124,34 @@ export const Toast = (
       {toasts.map((t, index) => {
         const isExiting = t.exiting;
         const tStyle = Objector.deepClone(toastStyle);
-        let iconColor = theme.info.main;
-        const iconStyle = { color: iconColor, marginRight: 8, fontSize: 20 };
-        let textColor = theme.text.secondary;
-
         // Override animation if exiting
         if (isExiting) {
           tStyle.animation = 'toastFadeOut 0.3s ease-out forwards';
         }
 
-        let icon = <InfoIcon style = {iconStyle} />;
+        // the surface is the same for every type, so the icon is what tells them apart
+        const getIconStyle = (color: string) => ({
+          color: Color.getTextColor(color, theme.color.inverseSurface),
+          marginRight: 8,
+          fontSize: 20,
+          flexShrink: 0,
+        });
+
+        let icon = <InfoIcon style = {getIconStyle(theme.color.inversePrimary)} />;
 
         if (t.type === 'success') {
-          iconStyle.color = '#fff';
-          Objector.extender(tStyle, { color: '#fff', backgroundColor: theme.success[theme.mode as Themes] });
-          iconColor = '#fff';
-          textColor = '#fff';
-          icon = <CheckCircleOutlineIcon style = {iconStyle} />;
+          icon = <CheckCircleOutlineIcon style = {getIconStyle(theme.success.main)} />;
         }
 
         if (t.type === 'error') {
-          iconStyle.color = '#fff';
-          Objector.extender(tStyle, { color: '#fff', backgroundColor: theme.error[theme.mode as Themes] });
-          iconColor = '#fff';
-          textColor = '#fff';
-          icon = <WarningIcon style = {iconStyle} />;
+          icon = <WarningIcon style = {getIconStyle(theme.error.main)} />;
         }
 
         return (
           <Paper
             key = {t.id ?? `toast-${index}`}
             style = {tStyle}
-            elevation={4}
+            elevation={6}
             // Trigger the final removal when animation finishes
             onAnimationEnd={() => {
               if (isExiting) {
@@ -161,9 +162,9 @@ export const Toast = (
             <div className = {Style.getStyleClassName(toastContainerStyle)}>
               <div className = {Style.getStyleClassName(lineStyle)}>
                 {icon}
-                <Typography style = {{ color: textColor, lineHeight: 'initial' }} type = 'caption'>{t.message}</Typography>
+                <Typography style = {{ color: 'inherit' }} type = 'bodyMedium'>{t.message}</Typography>
               </div>
-              <IconButton style={{ color: iconColor }} icon = {<CloseIcon />} value = 'close' onClick={() => toaster.requestClose(t.id)} />
+              <IconButton style={{ color: theme.color.inverseOnSurface }} icon = {<CloseIcon style = {{ fontSize: 20 }} />} value = 'close' onClick={() => toaster.requestClose(t.id)} />
             </div>
           </Paper>
         );

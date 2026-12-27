@@ -3,6 +3,7 @@
 import { Style } from '@esmalley/ts-utils';
 import { useEffect, useRef } from 'react';
 import { Tab } from './Tab.tsx';
+import { useTheme } from '../contexts/themeContext.tsx';
 
 export type TabOption<T extends string | number = string | number> = {
   label: string;
@@ -40,6 +41,7 @@ export const Tabs = <T extends string | number>(
     buttonStyle?: React.CSSProperties;
   },
 ) => {
+  const theme = useTheme();
   const listRef = useRef<HTMLDivElement | null>(null);
   const hasScrolled = useRef(false);
 
@@ -91,6 +93,8 @@ export const Tabs = <T extends string | number>(
     overflowX: 'auto',
     overflowY: 'hidden',
     scrollbarWidth: 'none',
+    // a shadow, because a border would scroll the indicator off of it
+    boxShadow: `inset 0 -1px 0 ${theme.color.outlineVariant}`,
     '&::-webkit-scrollbar': { display: 'none' },
     ...style,
   };

@@ -1,9 +1,29 @@
 'use client';
 
 import { useTheme } from '../contexts/themeContext.tsx';
-import { Color, Style } from '@esmalley/ts-utils';
+import { Color, Style, ThemeType } from '@esmalley/ts-utils';
 import React, { AnimationEventHandler, RefObject } from 'react';
 import { Typography } from '../text/Typography.tsx';
+import { getStateStyle } from '../_stateStyle.ts';
+
+// a dark surface gets lighter as it rises, a light one stays white and only its shadow grows
+const getSurfaceColor = (theme: ThemeType, elevation: number): string => {
+  const { color } = theme;
+
+  if (theme.mode === 'light') {
+    return color.surfaceContainerLowest;
+  }
+  if (elevation <= 0) {
+    return color.surface;
+  }
+  if (elevation < 3) {
+    return color.surfaceContainerLow;
+  }
+  if (elevation < 6) {
+    return color.surfaceContainer;
+  }
+  return elevation < 12 ? color.surfaceContainerHigh : color.surfaceContainerHighest;
+};
 
 
 /**
@@ -15,7 +35,7 @@ export const Paper = (
   {
     title = '',
     titleIcon = null,
-    elevation = 3,
+    elevation = 1,
     style = {},
     children,
     ref,
@@ -47,10 +67,7 @@ export const Paper = (
 ) => {
   const theme = useTheme();
 
-  let backgroundColor = '#fff';
-  if (theme.mode === 'dark') {
-    backgroundColor = Color.lerpColor(theme.background.main, theme.grey[400], elevation / 24);
-  }
+  let backgroundColor = getSurfaceColor(theme, elevation);
 
   if (transparency) {
     const rgb = Color.hexToRgb(backgroundColor);
@@ -61,24 +78,15 @@ export const Paper = (
     '&:hover'?: React.CSSProperties
   } = {
     position: 'relative',
-    borderRadius: '4px',
+    borderRadius: Style.getShape().medium,
     boxShadow: Style.getShadow(elevation),
     backgroundColor,
     color: theme.text.primary,
     ...style,
   };
 
-  if (hover && cStyle.backgroundColor) {
-    const bg = cStyle.backgroundColor as string;
-    if (typeof bg === 'string' && (bg.startsWith('rgba') || bg.startsWith('rgb'))) {
-      cStyle['&:hover'] = {
-        backgroundColor: theme.mode === 'light' ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.08)',
-      };
-    } else {
-      cStyle['&:hover'] = {
-        backgroundColor: theme.mode === 'light' ? Color.alphaColor(bg, 0.5) : Color.lighten(bg, 0.04),
-      };
-    }
+  if (hover) {
+    Object.assign(cStyle, getStateStyle(theme));
   }
 
   const handleClick = (e: React.SyntheticEvent) => {

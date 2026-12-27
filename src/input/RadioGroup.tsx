@@ -55,7 +55,7 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
     { isEmpty },
   );
 
-  const activeColor = theme.mode === 'dark' ? theme.info.light : theme.info.dark;
+  const activeColor = theme.color.primary;
 
   const handleSelect = (option: RadioOption) => {
     handlers.handleIsTouched(true);
@@ -105,7 +105,7 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
       {
         label ?
           <div id = {labelId}>
-            <Typography type = 'caption' style = {{ color: hasError ? theme.error.main : theme.text.secondary }}>{label}</Typography>
+            <Typography type = 'caption' style = {{ color: hasError ? theme.color.error : theme.color.onSurfaceVariant }}>{label}</Typography>
           </div>
           : ''
       }
@@ -124,9 +124,9 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
           const isSelected = option.value === value;
           const isDisabled = disabled || Boolean(option.disabled);
 
-          let iconColor = isSelected ? activeColor : theme.text.secondary;
+          let iconColor = isSelected ? activeColor : theme.color.onSurfaceVariant;
           if (hasError) {
-            iconColor = theme.error.main;
+            iconColor = theme.color.error;
           }
           if (isDisabled) {
             iconColor = theme.text.disabled;
@@ -159,7 +159,7 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
       {
         errorMessage ?
           <div id = {errorId}>
-            <Typography type = 'caption' style = {{ color: theme.error.main, fontSize: 12 }}>{errorMessage}</Typography>
+            <Typography type = 'caption' style = {{ color: theme.color.error, fontSize: 12 }}>{errorMessage}</Typography>
           </div>
           : ''
       }

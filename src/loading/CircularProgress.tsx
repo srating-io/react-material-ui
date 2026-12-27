@@ -56,7 +56,7 @@ export const CircularProgress = (
   Objector.extender(cStyle, containerStyle);
 
   const cirStyle: Record<string, unknown> = {
-    stroke: color || theme.info.main,
+    stroke: color || theme.color.primary,
     strokeLinecap: 'round',
   };
 

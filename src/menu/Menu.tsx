@@ -22,7 +22,7 @@ export type MenuOption = {
   selectable: boolean;
   group?: string;
   disabled?: boolean;
-  /** marks the chosen row for a screen reader, it does not change how the row looks */
+  /** highlights the chosen row, and marks it for a screen reader in a listbox */
   selected?: boolean;
   label?: string;
   onSelect?: (option: onSelectValue) => void;
@@ -62,7 +62,7 @@ const getOffsetLeft = (rect: DOMRect, horizontal: anchorOrigin['horizontal']) =>
 
 export const MenuDivider = () => {
   const theme = useTheme();
-  return <hr style = {{ margin: 0, borderWidth: 0, borderStyle: 'solid', borderColor: theme.grey[600], borderBottomWidth: 'thin' }} />;
+  return <hr style = {{ margin: 0, borderWidth: 0, borderStyle: 'solid', borderColor: theme.color.outlineVariant, borderBottomWidth: 'thin' }} />;
 };
 
 type anchorOrigin = {
@@ -124,7 +124,7 @@ export const Menu = (
   const [finalDimensions, setFinalDimensions] = useState<{ maxHeight?: number; maxWidth?: number; width?: number; } | null>(null);
 
   // Viewport box of the anchor, kept so the dim layer can leave it uncovered.
-  const [anchorHole, setAnchorHole] = useState<{ top: number; left: number; right: number; bottom: number } | null>(null);
+  const [anchorHole, setAnchorHole] = useState<{ top: number; left: number; right: number; bottom: number; radius: string } | null>(null);
 
   const [activeIndex, setActiveIndex] = useState(-1); // For keyboard navigation
 
@@ -149,7 +149,7 @@ export const Menu = (
     left: 0,
     right: 0,
     bottom: 0,
-    zIndex: 1300,
+    zIndex: Style.getZIndex().modal,
   };
 
 
@@ -159,12 +159,14 @@ export const Menu = (
       position: 'absolute',
       overflowY: 'auto',
       overflowX: 'hidden',
-      minWidth: 16,
+      minWidth: 112,
       minHeight: 16,
       width: (useAnchorWidth ? finalDimensions?.width || 'auto' : 'auto'),
       maxHeight: finalDimensions?.maxHeight || 'calc(100% - 32px)',
       maxWidth: finalDimensions?.maxWidth || 'calc(100% - 32px)',
       outline: 0,
+      borderRadius: Style.getShape().extraSmall,
+      backgroundColor: theme.color.surfaceContainer,
       pointerEvents: 'auto',
       opacity: 0,
       // opacity: _isVisible ? 1 : 0,
@@ -343,7 +345,7 @@ export const Menu = (
       }
 
       setFinalPosition({ top: calculatedTop, left: calculatedLeft });
-      setAnchorHole({ top: anchorRect.top, left: anchorRect.left, right: anchorRect.right, bottom: anchorRect.bottom });
+      setAnchorHole({ top: anchorRect.top, left: anchorRect.left, right: anchorRect.right, bottom: anchorRect.bottom, radius: getComputedStyle(anchor).borderRadius });
       if (useAnchorWidth) {
         setFinalDimensions({ maxHeight: finalMaxHeight, maxWidth: width - 36, width: anchorRect.width });
       } else {
@@ -453,7 +455,7 @@ export const Menu = (
     justifyContent: 'center',
     alignItems: 'center',
     float: 'right',
-    zIndex: 9999,
+    zIndex: 1, // over the rows, which scroll under it
   };
 
   const closeContainer = (
@@ -492,6 +494,10 @@ export const Menu = (
         <div data-menu-backdrop='' className={Style.getStyleClassName({ ...backdropStyle, top: hole.bottom, left: 0, right: 0, bottom: 0 })} />
         <div data-menu-backdrop='' className={Style.getStyleClassName({ ...backdropStyle, top: hole.top, left: 0, width: hole.left, height: rowHeight })} />
         <div data-menu-backdrop='' className={Style.getStyleClassName({ ...backdropStyle, top: hole.top, left: hole.right, right: 0, height: rowHeight })} />
+        {/* dims the corners a rounded anchor leaves open in the square hole */}
+        <div className={Style.getStyleClassName({ position: 'absolute', overflow: 'hidden', pointerEvents: 'none', top: hole.top, left: hole.left, width: hole.right - hole.left, height: rowHeight })}>
+          <div className={Style.getStyleClassName({ height: '100%', borderRadius: anchorHole?.radius, boxShadow: `0 0 0 100px ${backdropColor}` })} />
+        </div>
       </>
     );
   }
@@ -501,7 +507,7 @@ export const Menu = (
   return ReactDOM.createPortal(
     <div className={Style.getStyleClassName(containerStyle)} {...props}>
       {backdrop}
-      <Paper style={paperStyle} ref = {menuContentRef} transparency={0.95}>
+      <Paper elevation = {3} style={paperStyle} ref = {menuContentRef}>
         {showCloseButton ? closeContainer : ''}
         <MenuList id = {id} role = {role} ariaLabel = {ariaLabel}>
           {options.map((option, index) => {
@@ -516,7 +522,7 @@ export const Menu = (
             if (option.group && !(option.group in group_x_decorated)) {
               group_x_decorated[option.group] = true;
 
-              groupLabel = <div role = 'presentation' style = {{ padding: '0px 5px' }}><Typography type = 'body1' style = {{ color: theme.text.secondary }}>{option.group}</Typography></div>;
+              groupLabel = <div role = 'presentation' style = {{ padding: '8px 12px' }}><Typography type = 'labelLarge' style = {{ color: theme.color.onSurfaceVariant }}>{option.group}</Typography></div>;
             }
 
             if (option.customLabel) {

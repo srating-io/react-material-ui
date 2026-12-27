@@ -4,7 +4,7 @@ import KeyboardArrowLeftIcon from '@esmalley/react-material-icons/KeyboardArrowL
 import KeyboardArrowRightIcon from '@esmalley/react-material-icons/KeyboardArrowRight';
 
 import { useTheme } from '../contexts/themeContext.tsx';
-import { Color, Style, Dates } from '@esmalley/ts-utils';
+import { Style, Dates } from '@esmalley/ts-utils';
 import React, { RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { Paper } from '../container/Paper.tsx';
 import { Typography } from '../text/Typography.tsx';
@@ -84,8 +84,8 @@ const MonthPicker = (
         };
 
         if (isSelected && !disabled) {
-          buttonStyle.backgroundColor = theme.info.main;
-          buttonStyle.color = Color.getTextColor(theme.text.primary, buttonStyle.backgroundColor);
+          buttonStyle.backgroundColor = theme.color.primary;
+          buttonStyle.color = theme.color.onPrimary;
         }
 
         return (
@@ -183,8 +183,8 @@ const YearPicker = (
         };
 
         if (isSelected) {
-          buttonStyle.backgroundColor = theme.info.main;
-          buttonStyle.color = Color.getTextColor(theme.text.primary, buttonStyle.backgroundColor);
+          buttonStyle.backgroundColor = theme.color.primary;
+          buttonStyle.color = theme.color.onPrimary;
         }
 
         return (
@@ -375,26 +375,22 @@ export const Calendar = (
               buttonStyle.cursor = 'not-allowed';
             }
 
-            if (isOutsideMonth) {
-              // eslint-disable-next-line prefer-destructuring
-              buttonStyle.color = theme.grey[400];
+            if (isOutsideMonth && !isDisabled) {
+              buttonStyle.color = theme.mode === 'dark' ? theme.grey[600] : theme.grey[400];
             }
 
-            const selectedColor = theme.mode === 'dark' ? theme.info.dark : theme.info.light;
+            const selectedColor = theme.color.primary;
 
             if (isToday) {
-              buttonStyle.border = `2px solid ${selectedColor}`;
-            }
-            if (isToday && isSelected) {
-              buttonStyle.borderColor = '#fff';
+              buttonStyle.border = `1px solid ${selectedColor}`;
             }
 
             if (isSelected) {
               buttonStyle.backgroundColor = selectedColor;
-              buttonStyle.color = '#fff';
+              buttonStyle.color = theme.color.onPrimary;
               buttonStyle.fontWeight = 600;
               buttonStyle['&:hover'] = {
-                backgroundColor: theme.info.main,
+                backgroundColor: selectedColor,
               };
             }
 

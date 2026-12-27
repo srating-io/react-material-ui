@@ -60,6 +60,11 @@ describe('Button', () => {
     expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
   });
 
+  it('dims a disabled button in dark mode instead of lighting it up', () => {
+    render(<Button title="Off" value="off-btn" disabled onClick={() => {}} />, { theme: 'dark' });
+    expect(getComputedStyle(screen.getByRole('button')).backgroundColor).toBe('rgba(227, 226, 230, 0.12)');
+  });
+
   it('leaves filled and ink buttons without a border', () => {
     render(<Button title="Filled" value="filled-btn" onClick={() => {}} />);
     render(<Button title="Ink" value="ink-btn" ink onClick={() => {}} />);

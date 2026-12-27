@@ -7,6 +7,7 @@ import { useTheme } from '../contexts/themeContext.tsx';
 import { Color, Style } from '@esmalley/ts-utils';
 import { KeyboardArrowDown as KeyboardArrowDownIcon } from '@esmalley/react-material-icons/KeyboardArrowDown';
 import { RefObject } from 'react';
+import { getDisabledColor, getDisabledFill, getStateStyle } from '../_stateStyle.ts';
 
 export const Button = (
   {
@@ -59,84 +60,61 @@ export const Button = (
 
   const backgroundColor = cStyle.backgroundColor || theme.background.main;
 
-  let regularButtonStyle: object = {
-    backgroundColor: theme.green[600],
-    color: '#fff',
-    borderRadius: 6,
+  let regularButtonStyle: React.CSSProperties = {
+    backgroundColor: theme.color.primary,
+    color: theme.color.onPrimary,
   };
 
-
   if (ink || outline) {
-    const textColor = buttonStyle.color || theme.blue[400];
-    let hoverColor = (
-      theme.mode === 'dark' ? theme.blue[300] : theme.blue[700]
-    );
-
-    if (buttonStyle.color) {
-      hoverColor = (
-        theme.mode === 'dark' ? Color.lighten(buttonStyle.color) : Color.darken(buttonStyle.color)
-      );
-    }
-
     regularButtonStyle = {
       backgroundColor: 'transparent',
-      color: Color.getTextColor(textColor, backgroundColor),
-      '&:hover': {
-        color: hoverColor,
-      },
+      color: Color.getTextColor(outline ? theme.color.onSurfaceVariant : theme.color.primary, backgroundColor),
     };
 
     if (outline) {
-      regularButtonStyle = {
-        ...regularButtonStyle,
-        // currentColor keeps the border on the text color through hover and disabled
-        border: '1px solid currentColor',
-        borderRadius: 6,
-      };
+      // a custom text color takes the border along
+      regularButtonStyle.border = `1px solid ${buttonStyle.color ? 'currentColor' : theme.color.outlineVariant}`;
     }
   }
 
-  const bStyle: React.CSSProperties & {
-    '&:hover'?: React.CSSProperties
-  } = {
+  const bStyle: React.CSSProperties = {
     fontWeight: 500,
     fontSize: 14,
-    minWidth: type === 'select' ? 40 : 100,
+    letterSpacing: '0.1px',
+    minWidth: 48,
     height: 40,
+    padding: '0px 16px',
+    borderRadius: Style.getShape().full,
+    gap: 8,
     textAlign: 'center',
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
     cursor: 'pointer',
     border: 'none',
+    transition: `background-color ${Style.getMotion().fastEffects}`,
     ...regularButtonStyle,
+    ...getStateStyle(theme),
     ...buttonStyle,
   };
 
-  if (bStyle.backgroundColor !== 'transparent') {
-    bStyle['&:hover'] = {
-      backgroundColor: theme.mode === 'dark' ? Color.lighten(bStyle.backgroundColor as string) : Color.darken(bStyle.backgroundColor as string),
-    };
+  if (buttonStyle.color && (ink || outline)) {
+    bStyle.color = Color.getTextColor(buttonStyle.color, backgroundColor);
   }
 
   if (disabled) {
-    if (ink || outline) {
-      // Disabled ink or outline button
-      bStyle.color = theme.grey[500];
-      // bStyle.cursor = 'default';
-      delete bStyle['&:hover']; // Remove hover effect
-    } else {
-      // Disabled regular button (fill/solid)
-      bStyle.backgroundColor = theme.grey[300]; // Light background for disabled
-      bStyle.color = theme.grey[500]; // Grey text for disabled
-      // bStyle.cursor = 'default';
-      delete bStyle['&:hover']; // Remove hover effect
+    bStyle.color = getDisabledColor(theme);
+    bStyle.cursor = 'default';
+    delete (bStyle as Record<string, unknown>)['&:hover'];
+    delete (bStyle as Record<string, unknown>)['&:active'];
+    if (!ink && !outline) {
+      bStyle.backgroundColor = getDisabledFill(theme);
     }
   }
 
   let endIconInternal = endIcon;
   if (type === 'select' && !endIcon) {
-    endIconInternal = <KeyboardArrowDownIcon style = {{ fontSize: 20, marginLeft: 5 }} />;
+    endIconInternal = <KeyboardArrowDownIcon style = {{ fontSize: 20 }} />;
   }
 
   return (

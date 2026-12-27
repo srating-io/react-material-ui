@@ -3,6 +3,8 @@
 import React, { useRef, useState, useEffect, useId, Profiler, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Paper } from '../container/Paper.tsx';
+import { Style } from '@esmalley/ts-utils';
+import { useTheme } from '../contexts/themeContext.tsx';
 import { isRestoringFocus } from './_useFocusTrap.ts';
 // import useIsTouchDevice from '@/components/hooks/useIsTouchDevice';
 
@@ -46,6 +48,7 @@ export const Tooltip = <T extends HTMLElement>(
   },
 ) => {
   // const isTouchDevice = useIsTouchDevice();
+  const theme = useTheme();
   const [isVisible, setIsVisible] = useState(false);
   const [coords, setCoords] = useState({ top: 0, left: 0 });
   const containerRef = useRef<T>(null);
@@ -58,10 +61,15 @@ export const Tooltip = <T extends HTMLElement>(
 
   const baseStyles: React.CSSProperties = {
     position: 'absolute',
-    zIndex: 9999,
-    padding: '6px 12px',
-    fontSize: '14px',
-    transition: 'opacity 300ms ease-in-out',
+    zIndex: Style.getZIndex().tooltip,
+    padding: '4px 8px',
+    fontSize: '12px',
+    lineHeight: '16px',
+    letterSpacing: '0.4px',
+    color: theme.color.inverseOnSurface,
+    backgroundColor: theme.color.inverseSurface,
+    borderRadius: Style.getShape().extraSmall,
+    transition: `opacity ${Style.getMotion().defaultEffects}`,
     // minWidth: 'max-content',
     maxWidth: 300,
     textAlign: 'center',
@@ -371,7 +379,7 @@ export const Tooltip = <T extends HTMLElement>(
       }}>
       {childWithProps}
       {isVisible && typeof document !== 'undefined' && createPortal(
-        <Paper style ={baseStyles} ref = {tooltipRef}>
+        <Paper elevation = {0} style ={baseStyles} ref = {tooltipRef}>
           <span id = {tooltipId} role = 'tooltip'>{text}</span>
         </Paper>,
         (document.getElementById('menu-root') || document.body) as HTMLElement,

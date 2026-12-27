@@ -1,7 +1,8 @@
 'use client';
 
-import { Objector, Style } from '@esmalley/ts-utils';
+import { Color, Objector, Style } from '@esmalley/ts-utils';
 import React from 'react';
+import { useTheme } from '../contexts/themeContext.tsx';
 
 
 export const Backdrop = (
@@ -18,6 +19,8 @@ export const Backdrop = (
     style?: React.CSSProperties;
   },
 ) => {
+  const theme = useTheme();
+
   if (!open) {
     return null;
   }
@@ -31,7 +34,7 @@ export const Backdrop = (
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: Color.alphaColor(theme.color.scrim, 0.32),
     WebkitTapHighlightColor: 'transparent',
     zIndex: Style.getZIndex().modal,
     transition: 'opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms',

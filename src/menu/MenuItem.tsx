@@ -2,6 +2,7 @@
 
 import { useTheme } from '../contexts/themeContext.tsx';
 import { Objector, Style } from '@esmalley/ts-utils';
+import { getStateLayer } from '../_stateStyle.ts';
 
 export const MenuItem = (
   {
@@ -27,16 +28,16 @@ export const MenuItem = (
   },
 ) => {
   const theme = useTheme();
-  const activeColor = theme.mode === 'light' ? theme.grey[100] : theme.grey[800];
+  const { hover, focus, disabled: disabledOpacity } = Style.getStateOpacity();
   const liStyle: React.CSSProperties = {
-    backgroundColor: 'transparent',
+    backgroundColor: selected ? theme.color.secondaryContainer : 'transparent',
     border: 0,
     outline: 0,
     margin: 0,
     borderRadius: 0,
-    padding: '0px 24px 0px 8px',
+    padding: '0px 12px',
     cursor: disabled ? 'default' : 'pointer',
-    color: 'inherit',
+    color: selected ? theme.color.onSecondaryContainer : 'inherit',
     display: 'flex',
     justifyContent: 'flex-start',
     alignItems: 'center',
@@ -47,12 +48,12 @@ export const MenuItem = (
   };
 
   if (active) {
-    liStyle.backgroundColor = activeColor;
+    liStyle.backgroundImage = getStateLayer(focus);
   }
 
   if (disabled) {
     liStyle.pointerEvents = 'none';
-    liStyle.opacity = 0.3;
+    liStyle.opacity = disabledOpacity;
   }
 
   Objector.extender(liStyle, style);
@@ -63,13 +64,7 @@ export const MenuItem = (
     }
   };
 
-  // (this isnt needed anymore but keep as an example? Can just add it to the object now since it parses :) )
-  const hoverCSS = Style.getStyleClassName(`
-    &:hover {
-      backgroundColor: ${activeColor};
-    };
-  `);
-
+  const hoverCSS = Style.getStyleClassName({ '&:hover': { backgroundImage: getStateLayer(hover) } });
 
   return (
     <li

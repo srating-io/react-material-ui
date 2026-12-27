@@ -16,7 +16,7 @@ export const MenuListIcon = (
   const cStyle: React.CSSProperties = {
     display: 'inline-flex',
     flexShrink: 0,
-    paddingRight: '16px',
+    paddingRight: '12px',
     ...style,
   };
 

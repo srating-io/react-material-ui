@@ -5,6 +5,7 @@ import { useTheme } from '../contexts/themeContext.tsx';
 import { Color, Style } from '@esmalley/ts-utils';
 import { RefObject } from 'react';
 import { Badge } from '../display/Badge.tsx';
+import { getStateStyle } from '../_stateStyle.ts';
 
 export const Tab = (
   {
@@ -49,19 +50,18 @@ export const Tab = (
     ...containerStyle,
   };
 
-  if (selected) {
-    cStyle.borderBottom = `2px solid ${theme.secondary.main}`;
-  }
-
   const backgroundColor = cStyle.backgroundColor || theme.background.main;
-  const textColor = theme.text.primary;
+  const textColor = selected ? theme.color.primary : theme.color.onSurfaceVariant;
 
   const bStyle: React.CSSProperties = {
   //   width: '50%',
     // minWidth: width <= 425 ? 50 : 100,
-    minWidth: 100,
-    // padding: '0px 8px',
-    height: 40,
+    minWidth: 90,
+    padding: '0px 16px',
+    height: 48,
+    fontSize: 14,
+    fontWeight: 500,
+    letterSpacing: '0.1px',
     backgroundColor: 'transparent',
     color: Color.getTextColor(textColor, backgroundColor),
     textAlign: 'center',
@@ -74,6 +74,7 @@ export const Tab = (
     alignItems: 'center',
     cursor: 'pointer',
     border: 'none',
+    ...(disabled ? {} : getStateStyle(theme, true)),
     ...buttonStyle,
   };
 
@@ -81,6 +82,16 @@ export const Tab = (
     bStyle.color = theme.text.disabled;
     bStyle.cursor = 'not-allowed';
   }
+
+  const indicatorStyle: React.CSSProperties = {
+    position: 'absolute',
+    bottom: 0,
+    left: 2,
+    right: 2,
+    height: 3,
+    borderRadius: '3px 3px 0 0',
+    backgroundColor: disabled ? theme.text.disabled : theme.color.primary,
+  };
 
   const handleClick = (e: React.SyntheticEvent) => {
     // the wrapper takes the click, so disabling the button does not cover its padding
@@ -101,8 +112,9 @@ export const Tab = (
         aria-controls = {ariaControls}
       >
         {/* in the flow rather than on the corner, so it cannot cover the title or the next tab */}
-        <Badge count = {badge} style = {{ position: 'static', transform: 'none', marginLeft: 6 }} containerStyle = {{ alignItems: 'center' }}>
+        <Badge count = {badge} style = {{ position: 'static', transform: 'none', marginLeft: 6 }} containerStyle = {{ alignItems: 'center', alignSelf: 'stretch' }}>
           {title}
+          {selected ? <span className = {Style.getStyleClassName(indicatorStyle)} /> : ''}
         </Badge>
       </button>
     </div>

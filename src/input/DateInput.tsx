@@ -594,7 +594,7 @@ const TimeColumn = <T extends number | string>({ items, selected, onSelect, form
             className={Style.getStyleClassName(Objector.extender(
               {},
               liStyle,
-              (isSelected ? { backgroundColor: (theme.mode === 'dark' ? theme.info.dark : theme.info.main), color: '#fff' } : {}),
+              (isSelected ? { backgroundColor: theme.color.primary, color: theme.color.onPrimary } : {}),
             ))}
             onMouseDown={(e) => {
               e.preventDefault(); // Prevent blur of input

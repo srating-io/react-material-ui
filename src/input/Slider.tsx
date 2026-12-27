@@ -31,8 +31,13 @@ export interface SliderProps<T extends SliderValue> {
   style?: React.CSSProperties;
 }
 
+// the drawn handle is 4px wide, THUMB is how much of it there is to grab
 const THUMB = 20;
-const TRACK = 4;
+const HANDLE = 4;
+const HANDLE_HEIGHT = 44;
+const TRACK = 16;
+// between the middle of a handle and the track on either side of it
+const GAP = 8;
 
 /**
  * Native range inputs over a drawn track. A range is two of them stacked, which is what gives each
@@ -102,7 +107,8 @@ export const Slider = <T extends SliderValue = number>({
     return () => removers.forEach((remove) => remove());
   }, [isRange]);
 
-  const activeColor = disabled ? theme.grey[500] : (color || theme.info.main);
+  const activeColor = disabled ? theme.color.onSurface : (color || theme.color.primary);
+  const inactiveColor = color || disabled ? Color.alphaColor(activeColor, 0.24) : theme.color.secondaryContainer;
 
   const getRatio = (val: number) => (max > min ? Math.max(0, Math.min(1, (val - min) / (max - min))) : 0);
 
@@ -114,19 +120,43 @@ export const Slider = <T extends SliderValue = number>({
 
   const containerStyle: React.CSSProperties = {
     width: '100%',
-    opacity: disabled ? 0.6 : 1,
+    opacity: disabled ? Style.getStateOpacity().disabled : 1,
     ...style,
   };
 
   const trackStyle: React.CSSProperties = {
     position: 'absolute',
     top: '50%',
-    left: 0,
-    right: 0,
     height: TRACK,
     marginTop: -TRACK / 2,
-    borderRadius: TRACK / 2,
-    backgroundColor: Color.alphaColor(activeColor, 0.3),
+    overflow: 'hidden',
+    pointerEvents: 'none',
+  };
+
+  // round at the ends of the track, nearly square next to a handle
+  const outer = `${TRACK / 2}px`;
+  const activeStyle = { ...trackStyle, backgroundColor: activeColor, borderRadius: isRange ? 2 : `${outer} 2px 2px ${outer}` };
+  const beforeStyle = { ...trackStyle, backgroundColor: inactiveColor, borderRadius: `${outer} 2px 2px ${outer}` };
+  const afterStyle = { ...trackStyle, backgroundColor: inactiveColor, borderRadius: `2px ${outer} ${outer} 2px` };
+
+  const stopStyle: React.CSSProperties = {
+    position: 'absolute',
+    top: TRACK / 2 - 2,
+    right: 6,
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: activeColor,
+  };
+
+  const handleStyle: React.CSSProperties = {
+    position: 'absolute',
+    top: 0,
+    width: HANDLE,
+    height: HANDLE_HEIGHT,
+    marginLeft: -HANDLE / 2,
+    borderRadius: HANDLE / 2,
+    backgroundColor: activeColor,
     pointerEvents: 'none',
   };
 
@@ -134,11 +164,11 @@ export const Slider = <T extends SliderValue = number>({
     appearance: 'none',
     boxSizing: 'border-box',
     width: THUMB,
-    height: THUMB,
+    height: HANDLE_HEIGHT,
     border: 'none',
-    borderRadius: '50%',
-    backgroundColor: activeColor,
-    boxShadow: Style.getShadow(1),
+    borderRadius: 4,
+    // the handle is drawn under it
+    backgroundColor: 'transparent',
     cursor: disabled ? 'not-allowed' : 'grab',
     // a range switches its inputs off so the lower one can be reached, which leaves only the handles
     pointerEvents: 'auto',
@@ -158,8 +188,8 @@ export const Slider = <T extends SliderValue = number>({
     pointerEvents: isRange ? 'none' : 'auto',
     '&::-webkit-slider-thumb': thumbStyle,
     '&::-moz-range-thumb': thumbStyle,
-    '&:focus-visible::-webkit-slider-thumb': { boxShadow: `0 0 0 6px ${Color.alphaColor(activeColor, 0.35)}` },
-    '&:focus-visible::-moz-range-thumb': { boxShadow: `0 0 0 6px ${Color.alphaColor(activeColor, 0.35)}` },
+    '&:focus-visible::-webkit-slider-thumb': { outline: `3px solid ${theme.color.secondary}` },
+    '&:focus-visible::-moz-range-thumb': { outline: `3px solid ${theme.color.secondary}` },
   };
 
   const names = isRange ? ['minimum', 'maximum'] : [''];
@@ -175,13 +205,22 @@ export const Slider = <T extends SliderValue = number>({
           </div>
           : ''
       }
-      <div style = {{ position: 'relative', height: 32 }}>
-        <div className = {Style.getStyleClassName(trackStyle)} />
-        {/* inline, because a class per position would add a css rule for every step of a drag */}
+      <div style = {{ position: 'relative', height: HANDLE_HEIGHT }}>
+        {/* the positions are inline, because a class for each would add a css rule for every step of a drag */}
+        {isRange ? <div className = {Style.getStyleClassName(beforeStyle)} style = {{ left: 0, width: `max(0px, ${getOffset(start)} - ${GAP}px)` }} /> : ''}
         <div
-          className = {Style.getStyleClassName({ ...trackStyle, backgroundColor: activeColor, right: 'auto' })}
-          style = {{ left: isRange ? getOffset(start) : 0, width: isRange ? `calc(${end - start} * (100% - ${THUMB}px))` : getOffset(end) }}
+          className = {Style.getStyleClassName(activeStyle)}
+          style = {{
+            left: isRange ? `calc(${getOffset(start)} + ${GAP}px)` : 0,
+            width: `max(0px, ${isRange ? `${end - start} * (100% - ${THUMB}px) - ${GAP * 2}px` : `${getOffset(end)} - ${GAP}px`})`,
+          }}
         />
+        <div className = {Style.getStyleClassName(afterStyle)} style = {{ left: `calc(${getOffset(end)} + ${GAP}px)`, right: 0 }}>
+          <div className = {Style.getStyleClassName(stopStyle)} />
+        </div>
+        {values.map((val, index) => (
+          <div key = {names[index]} className = {Style.getStyleClassName(handleStyle)} style = {{ left: getOffset(getRatio(val)) }} />
+        ))}
         {values.map((val, index) => (
           <input
             key = {names[index]}

@@ -28,7 +28,7 @@ export const MenuListText = (
 
   return (
     <div className={Style.getStyleClassName(cStyle)}>
-      <Typography type='body1'>{primary}</Typography>
+      <Typography type='body1' style = {{ color: 'inherit' }}>{primary}</Typography>
       {secondary ? <Typography type = 'caption' style = {{ color: theme.text.secondary }}>{secondary}</Typography> : ''}
     </div>
   );

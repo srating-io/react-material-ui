@@ -6,8 +6,9 @@ import { TextInputProps, useTextInputLogic } from './hooks/useInputLogic.ts';
 import { Cancel as CancelIcon } from '@esmalley/react-material-icons/Cancel';
 import { IconButton } from '../buttons/IconButton.tsx';
 
-import { Objector, Style, Color } from '@esmalley/ts-utils';
+import { Objector, Style } from '@esmalley/ts-utils';
 import { useState } from 'react';
+import { getFieldStyle } from './_fieldStyle.ts';
 
 
 
@@ -51,63 +52,34 @@ export const TextInput: React.FC<TextInputProps> = (props) => {
 
   const hidePlaceholder = !transformPlaceholder && (value || isFocused);
 
-  const errorColor = theme.error.main;
-  let textColor = theme.text.primary;
-
-  let borderColor = theme.mode === 'dark' ? theme.grey[400] : theme.grey[600];
-
-  if (hasError) {
-    borderColor = errorColor;
-  } else if (isFocused || isHovered) {
-    borderColor = theme.mode === 'dark' ? theme.info.light : theme.info.dark;
-  }
-
-  if (disabled) {
-    textColor = theme.text.disabled;
-  }
-
-
   let paddingLeft = (icon ? 40 : 16);
   const iconLeft = icon ? 8 : 0;
-  // standard variant has padding top to help make it look more aligned... first because the 2px border bottom + without the box to see container it looks too close to label
-  const paddingTop = variant === 'standard' ? 8 : 0;
 
   if (variant === 'standard' && !icon) {
     paddingLeft = 0;
   }
 
-  const inputStyle: React.CSSProperties & {
-    '&:hover'?: React.CSSProperties
-  } = {
-    width: '100%',
-    height: 46,
-    boxSizing: 'border-box',
-    color: hasError ? errorColor : textColor,
-    outline: 'none',
-    transition: 'all 0.3s ease',
-    backgroundColor: 'transparent',
-    borderRadius: variant === 'outlined' ? 4 : 0,
-    fontSize: '1rem',
-    paddingLeft,
-    paddingRight: paddingLeft + (clear || rightIcon ? 24 : 0),
-    paddingTop,
-  };
+  const isLabelActive = isFocused || (
+    value !== undefined && value !== ''
+  );
 
-  if (variant === 'filled') {
-    inputStyle.backgroundColor = theme.mode === 'dark' ? theme.grey[900] : theme.grey[300];
-    inputStyle.border = 'none';
-    inputStyle.borderBottom = 'none';
-    if (!disabled) {
-      inputStyle['&:hover'] = {
-        backgroundColor: Color.alphaColor((theme.mode === 'dark' ? '#fff' : theme.grey[600]), 0.25),
-      };
-    }
-  } else if (variant === 'standard') {
-    inputStyle.border = 'none';
-    inputStyle.borderBottom = `2px solid ${borderColor}`;
-  } else if (variant === 'outlined') {
-    inputStyle.border = `1px solid ${borderColor}`;
-  }
+  const { boxStyle, labelStyle, labelColor } = getFieldStyle({
+    theme,
+    variant,
+    style,
+    paddingLeft,
+    hasError,
+    isFocused,
+    isHovered,
+    isLabelActive,
+    hasFloatingLabel: Boolean(placeholder) && transformPlaceholder,
+    disabled,
+  });
+
+  const inputStyle: React.CSSProperties = {
+    ...boxStyle,
+    paddingRight: paddingLeft + (clear || rightIcon ? 24 : 0),
+  };
 
   Objector.extender(inputStyle, style);
 
@@ -119,42 +91,10 @@ export const TextInput: React.FC<TextInputProps> = (props) => {
     lineHeight: 'initial',
   };
 
-  const isLabelActive = isFocused || (
-    value !== undefined && value !== ''
-  );
-
-
-  let labelColor = theme.text.secondary;
-  if (isFocused || isHovered) {
-    labelColor = borderColor;
-  } else if (hasError) {
-    labelColor = errorColor;
-  }
-
-  const pStyle: React.CSSProperties = {
-    position: 'absolute',
-    pointerEvents: 'none',
-    color: labelColor,
-    transition: 'all 0.3s ease-out',
-    transformOrigin: 'top left',
-    transform: isLabelActive
-      ? 'translate(0, -100%) scale(0.75)' // Lift and shrink
-      : 'translate(0, 0) scale(1)', // Stay put
-    margin: `0px 16px 0px ${paddingLeft}px`,
-  };
-
-  if (isLabelActive && variant === 'outlined') {
-    pStyle.backgroundColor = (
-      (style && style.backgroundColor) as string ||
-      (style && style['background-color']) as string ||
-      theme.background.main
-    );
-  }
-
-  Objector.extender(pStyle, placeholderStyle);
+  Objector.extender(labelStyle, placeholderStyle);
 
   const errorTextStyle: React.CSSProperties = {
-    color: errorColor,
+    color: theme.color.error,
     marginTop: '4px',
     marginLeft: variant === 'standard' ? '0px' : '4px',
     fontSize: '12px',
@@ -180,14 +120,14 @@ export const TextInput: React.FC<TextInputProps> = (props) => {
     right: variant === 'standard' ? 0 : 12,
   };
 
-  let placeholderElement: React.JSX.Element | null = <Typography type = 'caption' className = {Style.getStyleClassName(pStyle)}>{placeholder}</Typography>;
+  let placeholderElement: React.JSX.Element | null = <Typography type = 'caption' className = {Style.getStyleClassName(labelStyle)}>{placeholder}</Typography>;
 
   if (hidePlaceholder) {
     placeholderElement = null;
   }
 
   const clearStyle = {
-    color: (theme.mode === 'dark' ? theme.error.main : theme.grey[600]),
+    color: theme.color.onSurfaceVariant,
     fontSize: 20,
   };
 

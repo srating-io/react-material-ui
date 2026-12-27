@@ -77,7 +77,7 @@
   "author": "Evan Smalley",
   "peerDependencies": {
     "@esmalley/react-material-icons": "^5.0.0",
-    "@esmalley/ts-utils": "^8.0.0",
+    "@esmalley/ts-utils": "^8.4.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

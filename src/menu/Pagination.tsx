@@ -3,7 +3,7 @@
 import { useTheme } from '../contexts/themeContext.tsx';
 import ChevronLeftIcon from '@esmalley/react-material-icons/ChevronLeft';
 import ChevronRightIcon from '@esmalley/react-material-icons/ChevronRight';
-import { Color, Style } from '@esmalley/ts-utils';
+import { Style } from '@esmalley/ts-utils';
 import { getPaginationItems } from './_paginationItems.ts';
 
 /**
@@ -67,8 +67,8 @@ export const Pagination = (
       ...slotStyle,
       border: 'none',
       borderRadius: 16,
-      // a tint, so the text keeps its contrast in both themes
-      backgroundColor: isCurrent ? Color.alphaColor(theme.info.main, 0.35) : 'transparent',
+      backgroundColor: isCurrent ? theme.color.secondaryContainer : 'transparent',
+      ...(isCurrent ? { color: theme.color.onSecondaryContainer } : {}),
       fontFamily: 'inherit',
       cursor: isBlocked ? 'not-allowed' : 'pointer',
       opacity: isBlocked ? 0.5 : 1,

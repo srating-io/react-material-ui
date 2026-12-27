@@ -183,6 +183,7 @@ export const CodeBlock = (
           <IconButton
             icon = {copied ? <CheckCircleIcon style = {{ color: theme.success.main, fontSize: 20 }} /> : <ContentCopyIcon style = {{ fontSize: 20 }} />}
             value='copy'
+            style = {{ color: 'inherit' }}
             onClick={handleCopy}
           />
         </Tooltip>

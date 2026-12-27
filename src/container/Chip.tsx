@@ -1,10 +1,10 @@
 'use client';
 
 import { useTheme } from '../contexts/themeContext.tsx';
-import { Color, Style } from '@esmalley/ts-utils';
+import { Style } from '@esmalley/ts-utils';
 import { Typography } from '../text/Typography.tsx';
 import CancelIcon from '@esmalley/react-material-icons/Cancel';
-import { useState } from 'react';
+import { getStateStyle } from '../_stateStyle.ts';
 
 export const Chip = (
   {
@@ -23,38 +23,37 @@ export const Chip = (
     value: string|number;
     /** shown in a colored box at the end of the chip */
     count?: string | number;
-    /** squared corners instead of a pill */
+    /** tighter corners */
     square?: boolean;
     /** pass true or false, not undefined, on a chip that toggles so screen readers hear its state */
     filled?: boolean;
     onClick?: (e: React.SyntheticEvent, value: string | number) => void
     onDelete?: (e: React.SyntheticEvent, value: string | number) => void
     style?: React.CSSProperties;
-    /** merged last onto the count box, a backgroundColor here replaces the blue and the selected green */
+    /** merged last onto the count box, a backgroundColor here replaces the default fill */
     countStyle?: React.CSSProperties;
   },
 ) => {
   const theme = useTheme();
-  const [hover, setHover] = useState(false);
 
   const height = 32;
   const hasCount = count !== undefined && count !== null;
 
-  const color = theme.mode === 'dark' ? theme.info.light : theme.info.dark;
-  const filledHoverColor = theme.mode === 'dark' ? theme.success.light : theme.success.dark;
-
+  const { color } = theme;
+  const shape = Style.getShape();
 
   const cStyle: React.CSSProperties = {
-    color,
+    color: color.onSurfaceVariant,
     padding: onDelete ? '0px 6px 0px 12px' : '0px 12px',
     margin: 0,
     height,
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: square ? 5 : height / 2,
+    borderRadius: square ? shape.extraSmall : shape.small,
     overflow: 'hidden',
     whiteSpace: 'nowrap',
+    ...(onClick ? getStateStyle(theme) : {}),
     ...style,
   };
 
@@ -68,32 +67,17 @@ export const Chip = (
     cStyle.cursor = 'pointer';
   }
 
-  if (hover) {
-    const percent = theme.mode === 'dark' ? 15 : -20;
-    if (cStyle.color) {
-      cStyle.color = Color.shadeColor(cStyle.color, percent);
-    }
-
-    if (textStyle.color) {
-      textStyle.color = Color.shadeColor(textStyle.color, percent);
-    }
-  }
-
   if (filled) {
-    cStyle.backgroundColor = hover ? filledHoverColor : theme.success.main;
-    cStyle.color = Color.getTextColor(theme.text.primary, cStyle.backgroundColor);
-    textStyle.color = Color.getTextColor(theme.text.primary, cStyle.backgroundColor);
+    cStyle.backgroundColor = color.secondaryContainer;
+    cStyle.color = color.onSecondaryContainer;
+    textStyle.color = color.onSecondaryContainer;
   } else {
-    cStyle.border = style.border || `1px solid ${cStyle.color}`;
+    // a custom text color takes the border along
+    cStyle.border = style.border || `1px solid ${style.color || color.outlineVariant}`;
   }
-
-
-  const countBackground = filled ? theme.success.dark : theme.blue[700];
-  // white in both modes, the contrast helper picks a dark that is hard to read on the green
-  const countColor = theme.mode === 'dark' ? theme.text.primary : theme.success.contrastText;
 
   const countBoxStyle: React.CSSProperties = {
-    color: countColor,
+    color: filled ? color.onSecondary : color.onSecondaryContainer,
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -102,7 +86,7 @@ export const Chip = (
     padding: '0px 6px',
     // out to the chip's own edge, past its padding
     margin: onDelete ? '0px 0px 0px 10px' : '0px -12px 0px 10px',
-    backgroundColor: countBackground,
+    backgroundColor: filled ? color.secondary : color.secondaryContainer,
     ...countStyle,
   };
 
@@ -119,22 +103,10 @@ export const Chip = (
     }
   };
 
-  const handleMouseEnter = () => {
-    if (onClick) {
-      setHover(true);
-    }
-  };
-
-  const handleMouseLeave = () => {
-    setHover(false);
-  };
-
   return (
     <div
       className={Style.getStyleClassName(cStyle)}
       onClick={handleClick}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
       // a button cannot hold the delete button inside it
       role={onClick && !onDelete ? 'button' : undefined}
       aria-pressed={onClick && !onDelete ? filled : undefined}

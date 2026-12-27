@@ -88,11 +88,11 @@ export const Checkbox: React.FC<CheckboxProps> = ({
     }
   };
 
-  const activeColor = theme.mode === 'dark' ? theme.info.light : theme.info.dark;
-  let iconColor = checked || indeterminate ? activeColor : theme.text.secondary;
+  const activeColor = theme.color.primary;
+  let iconColor = checked || indeterminate ? activeColor : theme.color.onSurfaceVariant;
 
   if (hasError) {
-    iconColor = theme.error.main;
+    iconColor = theme.color.error;
   }
   if (disabled) {
     iconColor = theme.text.disabled;
@@ -167,7 +167,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({
       {
         errorMessage ?
           <div id = {errorId}>
-            <Typography type = 'caption' style = {{ color: theme.error.main, fontSize: 12 }}>{errorMessage}</Typography>
+            <Typography type = 'caption' style = {{ color: theme.color.error, fontSize: 12 }}>{errorMessage}</Typography>
           </div>
           : ''
       }

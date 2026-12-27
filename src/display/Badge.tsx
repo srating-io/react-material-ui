@@ -40,7 +40,7 @@ export const Badge = (
 ) => {
   const theme = useTheme();
   const [vertical, horizontal] = position.split('-');
-  const backgroundColor = color || theme.red[800];
+  const backgroundColor = color || theme.color.error;
   const visible = dot || count > 0;
   const text = count > max ? `${max}+` : count;
 
@@ -56,12 +56,12 @@ export const Badge = (
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: dot ? 8 : 16,
-    height: dot ? 8 : 16,
+    minWidth: dot ? 6 : 16,
+    height: dot ? 6 : 16,
     padding: dot ? 0 : '0 2px',
     borderRadius: 8,
     backgroundColor,
-    color: Color.getTextColor('#ffffff', backgroundColor),
+    color: color ? Color.getTextColor('#ffffff', color) : theme.color.onError,
     fontSize: 10,
     fontWeight: 'bold',
     lineHeight: 1,

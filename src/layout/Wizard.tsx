@@ -168,12 +168,12 @@ export const Wizard = (
 
     if (isCompleted) {
       return (
-        <span style = {{ display: 'flex' }}><CheckIcon style = {{ fontSize: 20 }} /></span>
+        <span style = {{ display: 'flex' }}><CheckIcon style = {{ fontSize: 20, color: theme.color.onPrimary }} /></span>
       );
     }
     return (
       <span style={{
-        color: isCurrent ? 'white' : 'black',
+        color: isCurrent ? theme.color.onPrimary : theme.color.onSurfaceVariant,
         fontSize: '12px',
       }}>
         {index + 1}
@@ -324,8 +324,8 @@ export const Wizard = (
               const isCompleted = index < currentStep;
               const isCurrent = index === currentStep;
               const isLast = index === steps.length - 1;
-              const color = theme.mode === 'dark' ? theme.info.dark : theme.info.main;
-              const backgroundColor = theme.grey[400];
+              const color = theme.color.primary;
+              const backgroundColor = theme.color.surfaceContainerHighest;
 
               return (
                 <React.Fragment key={step.id}>

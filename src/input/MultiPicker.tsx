@@ -182,7 +182,8 @@ export const MultiPicker = ({
 
     // Styling logic for Selection
     if (isSelected) {
-      paperStyle.backgroundColor = theme.blue[500];
+      paperStyle.backgroundColor = theme.color.secondaryContainer;
+      paperStyle.color = theme.color.onSecondaryContainer;
     }
 
     // Styling logic for Error (Overrides default border, but maybe not selection fill)
@@ -195,7 +196,7 @@ export const MultiPicker = ({
       paperStyle.backgroundColor = theme.action.disabledBackground;
       paperStyle.pointerEvents = 'none';
     } else if (option.disabled) {
-      // matches the disabled Button fill, but a selected one keeps its blue and only dims, so a
+      // matches the disabled Button fill, but a selected one keeps its fill and only dims, so a
       // selection the caller still owns is not hidden
       paperStyle.opacity = 0.6;
       paperStyle.pointerEvents = 'none';

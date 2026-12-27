@@ -4,7 +4,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Paper } from '../container/Paper.tsx';
 import CloseIcon from '@esmalley/react-material-icons/Close';
-import { Objector, Style } from '@esmalley/ts-utils';
+import { Color, Objector, Style } from '@esmalley/ts-utils';
+import { useTheme } from '../contexts/themeContext.tsx';
 import { useOverlay } from '../overlay/_overlayStack.ts';
 import { useFocusTrap } from '../overlay/_useFocusTrap.ts';
 
@@ -33,7 +34,7 @@ export const Modal = (
     children: React.ReactNode;
   },
 ) => {
-  // const theme = useTheme();
+  const theme = useTheme();
   const [mounted, setMounted] = useState(false);
   const centeringRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
@@ -65,8 +66,8 @@ export const Modal = (
     right: 0,
     bottom: 0,
     zIndex,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    transition: 'opacity 0.2s',
+    backgroundColor: Color.alphaColor(theme.color.scrim, 0.32),
+    transition: `opacity ${Style.getMotion().defaultEffects}`,
     opacity: open ? 1 : 0,
     pointerEvents: open ? 'auto' : 'none', // Prevent clicks while fading out
   };
@@ -120,7 +121,7 @@ export const Modal = (
     justifyContent: 'center',
     alignItems: 'center',
     float: 'right',
-    zIndex: 9999,
+    zIndex: 1, // over the content, which scrolls under it
     padding: 0,
     border: 'none',
     backgroundColor: 'transparent',
@@ -147,7 +148,17 @@ export const Modal = (
   const getContents = () => {
     if (type === 'paper') {
       return (
-        <Paper style={Objector.extender({ minWidth: 320, maxWidth: 500, minHeight: 100, padding: 16 }, paperStyle)}>
+        <Paper
+          elevation = {6}
+          style = {Objector.extender({
+            minWidth: 280,
+            maxWidth: 560,
+            minHeight: 100,
+            padding: 24,
+            borderRadius: Style.getShape().extraLarge,
+            backgroundColor: theme.color.surfaceContainerHigh,
+          }, paperStyle)}
+        >
           {children}
         </Paper>
       );

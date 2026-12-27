@@ -22,7 +22,7 @@ export const LinearProgress = (
 ) => {
   const theme = useTheme();
 
-  const barColor = color || theme.info.main;
+  const barColor = color || theme.color.primary;
   // Determine styles based on variant
   const isDeterminate = type === 'determinate';
 
@@ -31,7 +31,7 @@ export const LinearProgress = (
     overflow: 'hidden',
     display: 'block',
     height: 4,
-    backgroundColor: `${barColor}40`, // 40 is hex for 25% opacity for the track
+    backgroundColor: color ? `${color}40` : theme.color.secondaryContainer, // 40 is hex for 25% opacity
     width: '100%',
     borderRadius: 2,
   };

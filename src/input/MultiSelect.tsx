@@ -10,10 +10,11 @@ import { MultiSelectInputProps, SelectOption, useMultiSelectInputLogic } from '.
 import { Cancel as CancelIcon } from '@esmalley/react-material-icons/Cancel';
 import { IconButton } from '../buttons/IconButton.tsx';
 
-import { Objector, Style, Color } from '@esmalley/ts-utils';
+import { Objector, Style } from '@esmalley/ts-utils';
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { Menu, MenuOption } from '../menu/Menu.tsx';
 import { isRestoringFocus } from '../overlay/_useFocusTrap.ts';
+import { getFieldStyle } from './_fieldStyle.ts';
 
 
 export const MultiSelect: React.FC<MultiSelectInputProps> = (props) => {
@@ -146,25 +147,8 @@ export const MultiSelect: React.FC<MultiSelectInputProps> = (props) => {
   // testing the value the way the single select does would strand the placeholder in every mode.
   const hidePlaceholder = !transformPlaceholder && (hasTriggerText || isFocused);
 
-  const errorColor = theme.error.main;
-  let textColor = theme.text.primary;
-
-  let borderColor = theme.mode === 'dark' ? theme.grey[400] : theme.grey[600];
-
-  if (hasError) {
-    borderColor = errorColor;
-  } else if (isFocused || isHovered) {
-    borderColor = theme.mode === 'dark' ? theme.info.light : theme.info.dark;
-  }
-
-  if (disabled) {
-    textColor = theme.text.disabled;
-  }
-
   let paddingLeft = (icon ? 40 : 16);
   const iconLeft = icon ? 8 : 0;
-  // standard variant has padding top to help make it look more aligned... first because the 2px border bottom + without the box to see container it looks too close to label
-  const paddingTop = variant === 'standard' ? 8 : 0;
 
   if (variant === 'standard' && !icon) {
     paddingLeft = 0;
@@ -175,49 +159,34 @@ export const MultiSelect: React.FC<MultiSelectInputProps> = (props) => {
   const arrowRight = variant === 'standard' ? 0 : 12;
   const arrowSpace = arrowRight + 20 + 4; // 20px icon at fontSize 20, plus a small gap
 
-  const height = 46;
+  const isLabelActive = isFocused || hasTriggerText;
+
+  const { boxStyle, labelStyle, labelColor } = getFieldStyle({
+    theme,
+    variant,
+    style,
+    paddingLeft,
+    hasError,
+    isFocused,
+    isHovered,
+    isLabelActive,
+    hasFloatingLabel: Boolean(placeholder) && transformPlaceholder,
+    disabled,
+  });
 
   const inputStyle: React.CSSProperties & {
-    '&:hover'?: React.CSSProperties;
     '&:focus-visible'?: React.CSSProperties;
   } = {
+    ...boxStyle,
     display: 'flex',
     alignItems: 'center',
-    width: '100%',
-    height,
-    boxSizing: 'border-box',
-    color: hasError ? errorColor : textColor,
-    outline: 'none',
-    transition: 'all 0.3s ease',
-    backgroundColor: 'transparent',
-    borderRadius: variant === 'outlined' ? 4 : 0,
-    fontSize: '1rem',
-    paddingTop,
-    paddingLeft,
     paddingRight: Math.max(paddingLeft, arrowSpace) + (clear ? 24 : 0),
     cursor: disabled ? 'not-allowed' : 'pointer',
     pointerEvents: disabled ? 'none' : 'auto',
-  };
-
-  if (variant === 'filled') {
-    inputStyle.backgroundColor = theme.mode === 'dark' ? theme.grey[900] : theme.grey[300];
-    inputStyle.border = 'none';
-    inputStyle.borderBottom = 'none';
-    if (!disabled) {
-      inputStyle['&:hover'] = {
-        backgroundColor: Color.alphaColor((theme.mode === 'dark' ? '#fff' : theme.grey[600]), 0.25),
-      };
-    }
-  } else if (variant === 'standard') {
-    inputStyle.border = 'none';
-    inputStyle.borderBottom = `2px solid ${borderColor}`;
-  } else if (variant === 'outlined') {
-    inputStyle.border = `1px solid ${borderColor}`;
-  }
-
-  // focus normally shows as the open menu, this covers a trigger still focused after Escape
-  inputStyle['&:focus-visible'] = {
-    outline: `2px solid ${theme.mode === 'dark' ? theme.info.light : theme.info.dark}`,
+    // focus normally shows as the open menu, this covers a trigger still focused after Escape
+    '&:focus-visible': {
+      outline: `2px solid ${theme.color.primary}`,
+    },
   };
 
   Objector.extender(inputStyle, style);
@@ -229,36 +198,7 @@ export const MultiSelect: React.FC<MultiSelectInputProps> = (props) => {
     opacity: disabled ? 0.5 : 1,
   };
 
-  const isLabelActive = isFocused || hasTriggerText;
-
-  let labelColor = theme.text.secondary;
-  if (isFocused || isHovered) {
-    labelColor = borderColor;
-  } else if (hasError) {
-    labelColor = errorColor;
-  }
-
-  const pStyle: Record<string, unknown> = {
-    position: 'absolute',
-    pointerEvents: 'none', // it sits over the trigger, so a click on the words has to reach it
-    color: labelColor,
-    transition: 'all 0.3s ease-out',
-    transformOrigin: 'top left',
-    transform: isLabelActive
-      ? 'translate(0, -100%) scale(0.75)' // Lift and shrink
-      : 'translate(0, 0) scale(1)', // Stay put
-    margin: `0px 16px 0px ${paddingLeft}px`,
-  };
-
-  if (isLabelActive && variant === 'outlined') {
-    pStyle.backgroundColor = (
-      (style && style.backgroundColor) as string ||
-      (style && style['background-color']) as string ||
-      theme.background.main
-    );
-  }
-
-  Objector.extender(pStyle, placeholderStyle);
+  Objector.extender(labelStyle, placeholderStyle);
 
   const selectedTextStyle = {
     whiteSpace: 'nowrap',
@@ -268,32 +208,32 @@ export const MultiSelect: React.FC<MultiSelectInputProps> = (props) => {
     // to shrink and the ellipsis above never takes effect - the list runs under the arrow instead.
     minWidth: 0,
     flex: '1 1 auto',
-    color: labelColor,
+    color: 'inherit',
   };
 
   const errorHeight = 20;
 
   const errorTextStyle: React.CSSProperties = {
-    color: errorColor,
+    color: theme.color.error,
     marginTop: '4px',
     marginLeft: variant === 'standard' ? '0px' : '4px',
     fontSize: '12px',
     minHeight: errorHeight, // Prevents layout jumping if you want consistent spacing
   };
 
-  let placeholderElement: React.JSX.Element | null = <Typography type = 'caption' className = {Style.getStyleClassName(pStyle)}>{placeholder}</Typography>;
+  let placeholderElement: React.JSX.Element | null = <Typography type = 'caption' className = {Style.getStyleClassName(labelStyle)}>{placeholder}</Typography>;
 
   if (hidePlaceholder) {
     placeholderElement = null;
   }
 
   const clearStyle = {
-    color: (theme.mode === 'dark' ? theme.error.main : theme.grey[600]),
+    color: theme.color.onSurfaceVariant,
     fontSize: 20,
   };
 
   const showClear = clear && selected.length > 0;
-  const clearWidth = showClear ? 32 : 0;
+  const clearWidth = showClear ? 40 : 0;
 
   Objector.extender(clearStyle, clearIconStyle);
 
@@ -327,8 +267,8 @@ export const MultiSelect: React.FC<MultiSelectInputProps> = (props) => {
 
   // aria-label is what makes the ticked state assertable, for a screen reader and for a test
   const checkbox = (checked: boolean) => (checked
-    ? <CheckBoxIcon aria-label = 'selected' style = {{ color: theme.primary.main, fontSize: 20 }} />
-    : <CheckBoxOutlineBlankIcon aria-label = 'not selected' style = {{ color: theme.text.secondary, fontSize: 20 }} />);
+    ? <CheckBoxIcon aria-label = 'selected' style = {{ color: theme.color.primary, fontSize: 20 }} />
+    : <CheckBoxOutlineBlankIcon aria-label = 'not selected' style = {{ color: theme.color.onSurfaceVariant, fontSize: 20 }} />);
 
   // The All row is checked only on an empty selection. `[]` and "every value listed" are different
   // values even when they filter the same, so checking it there would misreport what a click does.

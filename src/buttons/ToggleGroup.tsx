@@ -1,7 +1,8 @@
 'use client';
 
 import { useTheme } from '../contexts/themeContext.tsx';
-import { Color, Style } from '@esmalley/ts-utils';
+import { Style } from '@esmalley/ts-utils';
+import { getDisabledColor, getStateStyle } from '../_stateStyle.ts';
 
 export type ToggleOption<T extends string | number = string | number> = {
   label: string;
@@ -54,21 +55,21 @@ export const ToggleGroup = <T extends string | number>(props: ToggleGroupProps<T
     }
   };
 
-  const borderColor = theme.mode === 'dark' ? theme.grey[700] : theme.grey[400];
+  const borderColor = theme.color.outline;
 
   const groupStyle: React.CSSProperties = {
     boxSizing: 'border-box',
     display: fullWidth ? 'flex' : 'inline-flex',
     maxWidth: '100%',
     border: `1px solid ${borderColor}`,
-    borderRadius: 4,
+    borderRadius: 20,
     ...style,
   };
 
   const getButtonStyle = (index: number, picked: boolean, blocked: boolean, labelHidden: boolean) => {
     // the group cannot hide its overflow, that would cut the focus ring off
-    const left = index === 0 ? 3 : 0;
-    const right = index === options.length - 1 ? 3 : 0;
+    const left = index === 0 ? 19 : 0;
+    const right = index === options.length - 1 ? 19 : 0;
 
     return {
       display: 'flex',
@@ -77,22 +78,19 @@ export const ToggleGroup = <T extends string | number>(props: ToggleGroupProps<T
       gap: 6,
       flex: fullWidth ? '1 1 0' : '0 1 auto',
       minWidth: 0,
-      minHeight: 34,
+      minHeight: 38,
       padding: labelHidden ? '4px 10px' : '4px 14px',
       border: 'none',
       borderLeft: index === 0 ? 'none' : `1px solid ${borderColor}`,
       borderRadius: `${left}px ${right}px ${right}px ${left}px`,
-      // a tint, so the text keeps its contrast in both themes
-      backgroundColor: picked ? Color.alphaColor(theme.info.main, 0.35) : 'transparent',
-      color: blocked && !picked ? theme.text.disabled : theme.text.primary,
+      backgroundColor: picked ? theme.color.secondaryContainer : 'transparent',
+      color: picked ? theme.color.onSecondaryContainer : theme.color.onSurface,
       fontFamily: 'inherit',
       fontSize: '0.875rem',
       fontWeight: 500,
-      opacity: blocked ? 0.6 : 1,
       cursor: blocked ? 'not-allowed' : 'pointer',
-      transition: 'background-color 150ms cubic-bezier(0.4, 0, 0.2, 1) 0ms',
-      ...(picked || blocked ? {} : { '&:hover': { backgroundColor: theme.action.hover } }),
-      '&:focus-visible': { outline: `2px solid ${theme.info.light}`, outlineOffset: 1, zIndex: 1 },
+      transition: `background-color ${Style.getMotion().fastEffects}`,
+      ...(blocked ? { color: getDisabledColor(theme) } : getStateStyle(theme, true)),
       ...buttonStyle,
     };
   };

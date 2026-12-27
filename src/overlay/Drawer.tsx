@@ -1,9 +1,10 @@
 'use client';
 
-import { Style } from '@esmalley/ts-utils';
+import { Color, Style } from '@esmalley/ts-utils';
 import React, { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Paper } from '../container/Paper.tsx';
+import { useTheme } from '../contexts/themeContext.tsx';
 import { useOverlay } from './_overlayStack.ts';
 import { useFocusTrap } from './_useFocusTrap.ts';
 
@@ -26,6 +27,8 @@ export const Drawer = (
     children: React.JSX.Element;
   },
 ) => {
+  const theme = useTheme();
+
   // The drawer stays mounted while closed so it can transition off-screen, which
   // means it cannot use the `if (!open) return null` guard the other overlays use.
   // Gate on mount instead, so `document` is never touched during a server render.
@@ -52,7 +55,7 @@ export const Drawer = (
   const backdropStyle = {
     position: 'fixed',
     inset: 0, /* same as top: 0, right: 0, bottom: 0, left: 0 */
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: Color.alphaColor(theme.color.scrim, 0.32),
     zIndex: Style.getZIndex().drawer,
     opacity: open ? 1 : 0,
     visibility: open ? 'visible' : 'hidden',
@@ -62,7 +65,7 @@ export const Drawer = (
   const containerStyle: React.CSSProperties = {
     position: 'fixed',
     zIndex: Style.getZIndex().drawer + 1,
-    boxShadow: '0px 8px 10px -5px rgba(0,0,0,0.2), 0px 16px 24px 2px rgba(0,0,0,0.14), 0px 6px 30px 5px rgba(0,0,0,0.12)',
+    boxShadow: Style.getShadow(1),
     // hidden takes closed content out of the tab order. Only closing delays it, since an element
     // that is still hidden when the drawer opens cannot be focused
     visibility: open ? 'visible' : 'hidden',
@@ -71,22 +74,28 @@ export const Drawer = (
     outline: 'none',
   };
 
+  const { large, extraLarge } = Style.getShape();
+
   if (position === 'top') {
+    containerStyle.borderRadius = `0 0 ${extraLarge}px ${extraLarge}px`;
     containerStyle.top = 0;
     containerStyle.left = 0;
     containerStyle.right = 0;
     containerStyle.transform = 'translateY(-100%)';
   } else if (position === 'left') {
+    containerStyle.borderRadius = `0 ${large}px ${large}px 0`;
     containerStyle.top = 0;
     containerStyle.left = 0;
     containerStyle.bottom = 0;
     containerStyle.transform = 'translateX(-100%)';
   } else if (position === 'right') {
+    containerStyle.borderRadius = `${large}px 0 0 ${large}px`;
     containerStyle.top = 0;
     containerStyle.right = 0;
     containerStyle.bottom = 0;
     containerStyle.transform = 'translateX(100%)';
   } else if (position === 'bottom') {
+    containerStyle.borderRadius = `${extraLarge}px ${extraLarge}px 0 0`;
     containerStyle.left = 0;
     containerStyle.right = 0;
     containerStyle.bottom = 0;
@@ -124,7 +133,7 @@ export const Drawer = (
         aria-label = {ariaLabel}
         tabIndex = {-1}
       >
-        <Paper style = {{ minHeight: '100%', boxShadow: 'none' }}>
+        <Paper style = {{ minHeight: '100%', boxShadow: 'none', borderRadius: 'inherit', backgroundColor: theme.color.surfaceContainerLow }}>
           {children}
         </Paper>
       </div>

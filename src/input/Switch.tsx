@@ -5,7 +5,7 @@
 import { useTheme } from '../contexts/themeContext.tsx';
 import { Typography } from '../text/Typography.tsx'; // Adjust path if needed
 import { useState } from 'react';
-import { Color, Style } from '@esmalley/ts-utils';
+import { Style } from '@esmalley/ts-utils';
 
 export interface SwitchProps {
   // Label to display next to the switch
@@ -61,45 +61,61 @@ export const Switch: React.FC<SwitchProps> = ({
 
   // --- Styling ---
 
+  const { color } = theme;
+  const { fastSpatial, defaultEffects } = Style.getMotion();
+
   // 1. The Track (The background pill)
-  const trackWidth = 44;
-  const trackHeight = 24;
-  const padding = 2; // Space between thumb and track edge
+  const trackWidth = 52;
+  const trackHeight = 32;
+  const border = 2;
 
-  const trackColor = isChecked
-    ? theme.info.main // Active Color
-    : (theme.mode === 'dark' ? theme.grey[700] : theme.grey[400]); // Inactive Color
+  // 2. The Thumb (The moving circle), it grows when on and a little more while pressed
+  const thumbSize = isChecked ? 24 : 16;
+  const pressedSize = 28;
 
-  const trackStyle: React.CSSProperties = {
-    width: trackWidth,
-    height: trackHeight,
-    backgroundColor: disabled ? Color.alphaColor(trackColor, 0.7) : trackColor,
-    borderRadius: 999, // Pill shape
-    position: 'relative',
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    transition: 'background-color 0.3s ease',
-    opacity: disabled ? 0.6 : 1,
-    flexShrink: 0, // Prevent squishing if in a flex container
+  // from the inside of the border, so the thumb stays centered on the same point at every size
+  const getThumbBox = (size: number): React.CSSProperties => {
+    const center = isChecked ? trackWidth - trackHeight / 2 : trackHeight / 2;
+    return {
+      width: size,
+      height: size,
+      top: trackHeight / 2 - border - size / 2,
+      left: center - border - size / 2,
+    };
   };
 
-  // 2. The Thumb (The moving circle)
-  const thumbSize = trackHeight - (padding * 2);
+  // the 40px halo around the thumb
+  const getHalo = (amount: number) => `0 0 0 ${(40 - thumbSize) / 2}px color-mix(in srgb, ${isChecked ? color.primary : color.onSurface} ${amount * 100}%, transparent)`;
+  const { hover, disabled: disabledOpacity } = Style.getStateOpacity();
+
+  const trackStyle = {
+    boxSizing: 'border-box',
+    width: trackWidth,
+    height: trackHeight,
+    backgroundColor: isChecked ? color.primary : color.surfaceContainerHighest,
+    border: `${border}px solid ${isChecked ? color.primary : color.outline}`,
+    borderRadius: Style.getShape().full,
+    position: 'relative',
+    cursor: disabled ? 'not-allowed' : 'pointer',
+    transition: `background-color ${defaultEffects}, border-color ${defaultEffects}`,
+    opacity: disabled ? disabledOpacity : 1,
+    flexShrink: 0, // Prevent squishing if in a flex container
+    '&:focus-visible': {
+      outline: `3px solid ${color.secondary}`,
+      outlineOffset: '2px',
+    },
+    ...(disabled ? {} : {
+      '&:hover > div': { boxShadow: getHalo(hover) },
+      '&:active > div': { ...getThumbBox(pressedSize), boxShadow: 'none' },
+    }),
+  };
 
   const thumbStyle: React.CSSProperties = {
-    width: thumbSize,
-    height: thumbSize,
-    backgroundColor: '#fff',
+    ...getThumbBox(thumbSize),
+    backgroundColor: isChecked ? color.onPrimary : color.outline,
     borderRadius: '50%',
     position: 'absolute',
-    top: padding,
-    left: padding,
-    boxShadow: '0px 2px 4px rgba(0,0,0,0.2)',
-    transition: 'transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1)', // Bouncy effect
-
-    // Move the thumb if checked
-    transform: isChecked
-      ? `translateX(${trackWidth - thumbSize - (padding * 2)}px)`
-      : 'translateX(0)',
+    transition: ['left', 'top', 'width', 'height'].map((property) => `${property} ${fastSpatial}`).join(', '),
   };
 
   // 3. Container (Holds Label + Switch)
