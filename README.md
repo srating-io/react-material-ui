@@ -19,12 +19,15 @@ The library includes a wide variety of components categorized as follows:
 - Button
 - ToggleGroup
 - IconButton
+- Fab
 - Tab
 - Tabs
 
 ### 📦 Containers & Layout
 - Accordion
 - Chip
+- List
+- ListItem
 - Paper
 - Slab
 - Tile
@@ -43,6 +46,11 @@ The library includes a wide variety of components categorized as follows:
 - Date Input
 - MultiPicker
 - RadioGroup
+
+### 🧭 Navigation
+- NavigationBar
+- AppBar
+- Search
 
 ### 📋 Tables
 - Table
