@@ -65,7 +65,8 @@ export const Textarea: React.FC<TextareaProps> = (props) => {
   const { boxStyle, labelStyle, labelColor } = getFieldStyle({
     theme,
     variant,
-    style,
+    // its label rests on the first line, however tall the box is
+    style: { ...style, height: FIELD_HEIGHT },
     paddingLeft,
     hasError,
     isFocused,
