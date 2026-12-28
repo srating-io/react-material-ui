@@ -25,6 +25,9 @@ const ThemeProvider: React.FC<ThemeProviderProps> = ({ theme, children }) => {
   );
 };
 
+// every component asks for it on every render, so each mode is built once and shared: do not mutate it
+const themes: Partial<Record<string, ReturnType<Theme['getTheme']>>> = {};
+
 // Create a custom hook for using the context
 const useTheme = (): ReturnType<Theme['getTheme']> => {
   const mode = useContext(ThemeContext);
@@ -32,8 +35,8 @@ const useTheme = (): ReturnType<Theme['getTheme']> => {
     throw new Error('useTheme must be used within a ThemeProvider');
   }
 
-  const theme = new Theme(mode).getTheme();
-  return theme;
+  themes[mode] ??= new Theme(mode).getTheme();
+  return themes[mode];
 };
 
 
