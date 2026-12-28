@@ -50,4 +50,11 @@ describe('Tab', () => {
     await user.click(button.parentElement as HTMLElement);
     expect(handleClick).not.toHaveBeenCalled();
   });
+
+  it('draws the indicator in the title color, so it shows on a colored bar', () => {
+    render(<Tab title = 'Stats' value = 'stats' selected containerStyle = {{ backgroundColor: '#1976d2' }} onClick = {() => {}} />, { theme: 'light' });
+    const button = screen.getByRole('button');
+    const indicator = button.querySelector('span span') || button.querySelector('span');
+    expect(getComputedStyle(indicator as Element).backgroundColor).toBe(getComputedStyle(button).color);
+  });
 });

@@ -90,7 +90,8 @@ export const Tab = (
     right: 2,
     height: 3,
     borderRadius: '3px 3px 0 0',
-    backgroundColor: disabled ? theme.text.disabled : theme.color.primary,
+    // the title's color, which was already made to read on this background
+    backgroundColor: bStyle.color,
   };
 
   const handleClick = (e: React.SyntheticEvent) => {
