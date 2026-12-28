@@ -60,7 +60,7 @@ export const AppBar = (
     right: position === 'fixed' ? 0 : undefined,
     zIndex: position === 'static' ? undefined : Style.getZIndex().appBar,
     boxSizing: 'border-box',
-    backgroundColor: isScrolled ? color.surfaceContainer : color.surface,
+    backgroundColor: isScrolled ? color.surfaceContainerHighest : theme.background.main,
     color: color.onSurface,
     transition: `background-color ${Style.getMotion().defaultEffects}`,
     ...style,
