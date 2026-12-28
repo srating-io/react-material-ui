@@ -40,4 +40,12 @@ describe('IconButton', () => {
     render(<IconButton icon={DummyIcon} value="badge-btn" badge={120} onClick={() => {}} />);
     expect(document.body.contains(screen.getByText('99+'))).toBe(true);
   });
+
+  it('is at least 40px, unless the caller sizes it', () => {
+    render(<><IconButton icon = {DummyIcon} value = 'a' data-testid = 'normal' onClick = {() => {}} /><IconButton icon = {DummyIcon} value = 'b' data-testid = 'small' containerStyle = {{ width: 24, height: 24 }} onClick = {() => {}} /></>);
+    expect(getComputedStyle(screen.getByTestId('normal')).minHeight).toBe('40px');
+    const small = getComputedStyle(screen.getByTestId('small'));
+    expect([small.width, small.height, small.minWidth, small.minHeight]).not.toContain('40px');
+    expect(small.height).toBe('24px');
+  });
 });

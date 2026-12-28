@@ -54,8 +54,9 @@ export const IconButton: React.FC<IconButtonProps> = ({
     display: 'inline-flex',
     cursor: disabled ? 'initial' : 'pointer',
     alignItems: 'center',
-    minWidth: 40,
-    minHeight: 40,
+    // a caller's own size wins, for a row that has no room for 40
+    minWidth: containerStyle.width === undefined ? 40 : undefined,
+    minHeight: containerStyle.height === undefined ? 40 : undefined,
     borderRadius: Style.getShape().full,
     backgroundColor: 'transparent',
     transition: `background-color ${Style.getMotion().fastEffects}`,
