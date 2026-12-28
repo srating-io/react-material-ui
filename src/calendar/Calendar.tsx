@@ -95,7 +95,7 @@ const MonthPicker = (
             style = {buttonStyle}
             onClick={() => handleMonthSelect(monthDate)}
           >
-            <Typography type = 'body1'>{Dates.format(monthDate, 'F')}</Typography>
+            <Typography type = 'body1' style = {{ color: 'inherit' }}>{Dates.format(monthDate, 'F')}</Typography>
           </Paper>
         );
       })}
@@ -195,7 +195,7 @@ const YearPicker = (
             style = {buttonStyle}
             onClick={() => handleYearSelect(year)}
           >
-            <Typography type = 'body1'>{year}</Typography>
+            <Typography type = 'body1' style = {{ color: 'inherit' }}>{year}</Typography>
           </Paper>
         );
       })}
