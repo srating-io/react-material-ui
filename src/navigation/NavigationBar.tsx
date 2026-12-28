@@ -87,6 +87,11 @@ export const NavigationBar = <T extends string | number>(
         ...(disabled ? {} : {
           '&:hover [data-pill]': getPillState(opacity.hover),
           '&:active [data-pill]': getPillState(opacity.pressed),
+          [wide]: {
+            '&:hover [data-pill], &:active [data-pill]': { backgroundImage: 'none' },
+            '&:hover [data-wide-pill]': getPillState(opacity.hover),
+            '&:active [data-wide-pill]': getPillState(opacity.pressed),
+          },
         }),
       },
       content: {
@@ -149,7 +154,7 @@ export const NavigationBar = <T extends string | number>(
             aria-current = {picked ? 'page' : undefined}
             onClick = {() => onChange(option.value)}
           >
-            <span className = {Style.getStyleClassName(styles.content)}>
+            <span data-wide-pill = '' className = {Style.getStyleClassName(styles.content)}>
               <span data-pill = '' className = {Style.getStyleClassName(styles.icon)}>
                 <Badge count = {option.badge}>
                   {(picked && option.selectedIcon) || option.icon}
