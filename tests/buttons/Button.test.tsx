@@ -2,6 +2,7 @@ import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '../test-utils.tsx';
 import userEvent from '@testing-library/user-event';
+import { Color } from '@esmalley/ts-utils';
 import { Button } from '../../src/buttons/Button.tsx';
 
 describe('Button', () => {
@@ -70,5 +71,27 @@ describe('Button', () => {
     render(<Button title="Ink" value="ink-btn" ink onClick={() => {}} />);
     expect(getComputedStyle(screen.getByRole('button', { name: /filled/i })).borderTopStyle).toBe('none');
     expect(getComputedStyle(screen.getByRole('button', { name: /ink/i })).borderTopStyle).toBe('none');
+  });
+
+  it('uses the text color it is given as is, with or without a fill', () => {
+    render(<Button title = 'Sport' value = '1' ink buttonStyle = {{ color: '#fff' }} onClick = {() => {}} />, { theme: 'light' });
+    expect(getComputedStyle(screen.getByRole('button')).color).toBe('rgb(255, 255, 255)');
+  });
+
+  it('keeps its text readable on a fill the caller picked', () => {
+    const fills = ['#1976d2', '#388e3c', '#f44336', '#ffa000'];
+    render(<>{fills.map((fill) => <Button key = {fill} title = {fill} value = {fill} buttonStyle = {{ backgroundColor: fill }} onClick = {() => {}} />)}</>);
+
+    fills.forEach((fill) => {
+      const text = getComputedStyle(screen.getByRole('button', { name: fill })).color.match(/\d+/g)!.map(Number) as [number, number, number];
+      expect(Color.getContrastRatio(text, Color.hexToRgb(fill))).toBeGreaterThanOrEqual(4.5);
+      // neutral, not a tint of the primary
+      expect(new Set(text).size).toBe(1);
+    });
+  });
+
+  it('accepts a fill that is not a hex color', () => {
+    render(<Button title = 'Clear' value = '1' buttonStyle = {{ backgroundColor: 'transparent' }} onClick = {() => {}} />);
+    expect(screen.getByRole('button')).toBeTruthy();
   });
 });

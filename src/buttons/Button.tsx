@@ -65,6 +65,11 @@ export const Button = (
     color: theme.color.onPrimary,
   };
 
+  // onPrimary only suits primary, any other fill gets white, darkened if it cannot be read
+  if (/^#([\da-f]{3}|[\da-f]{6})$/i.test(buttonStyle.backgroundColor || '')) {
+    regularButtonStyle.color = Color.getTextColor('#ffffff', buttonStyle.backgroundColor as string);
+  }
+
   if (ink || outline) {
     regularButtonStyle = {
       backgroundColor: 'transparent',
@@ -97,10 +102,6 @@ export const Button = (
     ...getStateStyle(theme),
     ...buttonStyle,
   };
-
-  if (buttonStyle.color && (ink || outline)) {
-    bStyle.color = Color.getTextColor(buttonStyle.color, backgroundColor);
-  }
 
   if (disabled) {
     bStyle.color = getDisabledColor(theme);
