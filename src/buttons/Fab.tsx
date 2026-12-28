@@ -3,7 +3,7 @@
 import { useTheme } from '../contexts/themeContext.tsx';
 import { Style } from '@esmalley/ts-utils';
 import { ButtonHTMLAttributes, RefObject } from 'react';
-import { getStateStyle } from '../_stateStyle.ts';
+import { getDisabledColor, getDisabledFill, getStateStyle } from '../_stateStyle.ts';
 
 const SIZES = {
   standard: { box: 56, icon: 24, padding: 16, gap: 8, fontSize: 16 },
@@ -11,14 +11,15 @@ const SIZES = {
   large: { box: 96, icon: 36, padding: 28, gap: 16, fontSize: 24 },
 };
 
-export interface FabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick' | 'value' | 'color'> {
+export interface FabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick' | 'value' | 'type'> {
   icon: React.JSX.Element;
   value: string | number;
   onClick: (e: React.SyntheticEvent, value: string | number) => void;
   /** text beside the icon. Without one, name the button with aria-label */
   title?: string;
   size?: 'standard' | 'medium' | 'large';
-  color?: 'primary' | 'secondary' | 'tertiary';
+  type?: 'primary' | 'secondary' | 'tertiary';
+  htmlType?: 'button' | 'submit' | 'reset';
   style?: React.CSSProperties;
   ref?: RefObject<HTMLButtonElement | null>;
 }
@@ -32,7 +33,9 @@ export const Fab: React.FC<FabProps> = ({
   onClick,
   title,
   size = 'standard',
-  color = 'primary',
+  type = 'primary',
+  htmlType = 'button',
+  disabled = false,
   style = {},
   ref,
   ...props
@@ -60,23 +63,25 @@ export const Fab: React.FC<FabProps> = ({
     padding: title ? `0px ${padding}px` : 0,
     border: 'none',
     borderRadius: radii[size],
-    backgroundColor: fills[color][0],
-    color: fills[color][1],
-    boxShadow: Style.getShadow(6),
+    backgroundColor: disabled ? getDisabledFill(theme) : fills[type][0],
+    color: disabled ? getDisabledColor(theme) : fills[type][1],
+    boxShadow: disabled ? 'none' : Style.getShadow(6),
     fontFamily: 'inherit',
     fontSize,
     fontWeight: size === 'standard' ? 500 : 400,
     whiteSpace: 'nowrap',
-    cursor: 'pointer',
+    cursor: disabled ? 'default' : 'pointer',
     zIndex: Style.getZIndex().fab,
     transition: `box-shadow ${Style.getMotion().defaultEffects}`,
-    ...states,
-    '&:hover': { ...states['&:hover'], boxShadow: Style.getShadow(8) },
+    ...(disabled ? {} : {
+      ...states,
+      '&:hover': { ...states['&:hover'], boxShadow: Style.getShadow(8) },
+    }),
     ...style,
   };
 
   return (
-    <button {...props} ref = {ref} type = 'button' className = {Style.getStyleClassName(fabStyle)} onClick = {(e) => onClick(e, value)}>
+    <button {...props} ref = {ref} type = {htmlType} disabled = {disabled} className = {Style.getStyleClassName(fabStyle)} onClick = {(e) => onClick(e, value)}>
       <span style = {{ display: 'flex', fontSize: iconSize }}>{icon}</span>
       {title}
     </button>

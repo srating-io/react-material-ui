@@ -26,4 +26,15 @@ describe('Fab', () => {
     await user.hover(screen.getByRole('button'));
     expect((await screen.findByRole('tooltip')).textContent).toBe('Full screen');
   });
+
+  it('looks and acts disabled, and can submit a form', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(<Fab icon = {<i />} value = 'add' title = 'Create' htmlType = 'submit' disabled onClick = {onClick} />);
+    const button = screen.getByRole('button') as HTMLButtonElement;
+    await user.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(button.type).toBe('submit');
+    expect(getComputedStyle(button).boxShadow).toBe('none');
+  });
 });
