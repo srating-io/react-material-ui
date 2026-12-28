@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '../test-utils.tsx';
+import { act, render, screen } from '../test-utils.tsx';
 import userEvent from '@testing-library/user-event';
 import { Search } from '../../src/navigation/Search.tsx';
 
@@ -68,5 +68,30 @@ describe('Search', () => {
     await user.type(screen.getByRole('combobox'), 'd{Escape}');
     await user.tab();
     expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('closes on Tab, so Enter works on whatever is focused next', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(<><Search options = {getOptions()} /><button type = 'button' onClick = {onClick}>Next</button></>);
+    await user.type(screen.getByRole('combobox'), 'd');
+    await user.tab();
+    expect(screen.queryByRole('listbox')).toBeNull();
+
+    screen.getByText('Next').focus();
+    await user.keyboard('{Enter}');
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays closed when focus comes back', async () => {
+    const user = userEvent.setup();
+    render(<Search options = {getOptions()} />);
+    const input = screen.getByRole('combobox');
+    await user.type(input, 'd{Escape}');
+    act(() => { input.blur(); input.focus(); });
+    expect(screen.queryByRole('listbox')).toBeNull();
+
+    await user.keyboard('{ArrowDown}');
+    expect(screen.queryByRole('listbox')).not.toBeNull();
   });
 });

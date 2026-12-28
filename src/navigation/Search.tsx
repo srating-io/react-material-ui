@@ -92,7 +92,10 @@ export const Search = (
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (!isOpen && value && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+    if (e.key === 'Tab') {
+      // an open menu keeps taking Enter, wherever focus went
+      close();
+    } else if (!isOpen && value && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       e.preventDefault();
       open();
     } else if (e.key === 'Enter' && !activeOptionId && value && onSubmit) {
@@ -151,7 +154,6 @@ export const Search = (
         autoFocus = {autoFocus}
         onChange = {handleChange}
         onClick = {open}
-        onFocus = {open}
         onKeyDown = {handleKeyDown}
         autoComplete = 'off'
         role = 'combobox'
